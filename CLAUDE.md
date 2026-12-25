@@ -21,6 +21,14 @@ EDGEnpc is the EDGE character designer for Cyberpunk 2077: a VS Code extension (
 | EDGEdeck | Deploying test mods to the game |
 | EDGEbuilder | The Library's shared rules (draft 8 adds `character`); placing an NPC in a scene later (its `npc` kind, not asked yet) |
 
+## Requests
+
+| Repo | Issue | For | State |
+|---|---|---|---|
+| REDcode | #60 | A character stage in the 3D view another extension drives part by part (`openStage`, `setParts`, `setShapes`, `playClip`, `camera`, `onDidClose`): the doll with the design's parts and shapes on it | Open, filed 2026-12-21 for EDGEfab's Character Designer; moved to EDGEnpc's name 2026-12-25 (comment). The doll stays on `openAnimation` until then |
+| EDGEbuilder | #18 | The Library's shared rules, draft 8: the kind `character` | Closed 2026-12-24 (draft 8, `66d8c95`), written "by EDGEfab" |
+| EDGEbuilder | #19 | The `character` kind is EDGEnpc's: "by EDGEnpc", `by: "edgenpc"`, `madeBy` `edgenpc` | Open, filed 2026-12-25. EDGEnpc's first release waits for it |
+
 ## Conventions
 
 The same as the sibling repos (EDGEfab's, EDGEmat's and REDcode's CLAUDE.md): read EDGEfab's for the full text of each shared rule.
