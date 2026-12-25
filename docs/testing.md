@@ -43,9 +43,9 @@ Desk)**, F5; REDcode installed with its game path; a scratch REDcode project ope
 | 3 | Desk: fold Night owl if it is open, then **Filter...** again and type `night` | Night owl stays folded |
 | 4 | Desk: **Clear the Filter** | Both characters; the funnel is plain again |
 | 5 | Desk: **Filter...**, type `zzz` | "Nothing passes the filter"; Clear the Filter brings both back |
-| 6 | Project | Ripperdoc, its record `Character.<mod>_ripperdoc` beside it; click it | REDcode's Project view shows its `.ent` |
+| 6 | Project: look, then click Ripperdoc | Ripperdoc, its record `Character.<mod>_ripperdoc` beside it; the click shows its `.ent` in REDcode's Project view |
 | 7 | Library: **Set Up the Library...** to a scratch folder, then Add to Library on Night owl | Night owl in the Library view, in the folder picked, with its version |
-| 8 | Game Assets: **Character creator presets**, **Female** (the first time: Read the game's character creator) | The game's presets; click one, give a name | A new character on the Desk from that preset, its Character tab open |
+| 8 | Game Assets: **Character creator presets**, **Female** (the first time: Read the game's character creator); click a preset and give a name | The game's presets listed; a new character on the Desk from that preset, its Character tab open |
 | 9 | Game Assets: **Search...**, type `leather jacket` | Only Clothes, with the slots that hold a match open, the jackets listed; the header says Search: "leather jacket" |
 | 10 | Game Assets: **Filter...** with the search on, type `aviator`; then **Clear the Filter**, then **Clear the Search** | The search's hits narrowed to aviator jackets; clearing one keeps the other; then the whole tree |
 
