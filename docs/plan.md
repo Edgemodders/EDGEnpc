@@ -36,10 +36,21 @@ clicking a character opens its Character tab, which already shows everything abo
 | EDGEbuilder's shared Library rules: draft 8's `character` kind says "by EDGEfab"; ask for "by EDGEnpc" | Next |
 | First release | After its tests, at the owner's word |
 
-## Open with the owner
+## People here, things in EDGEfab (decided 2026-12-25)
 
-- Where the next character work goes: accessories and gadgets on the doll (EDGEfab's FWc, FWd), the other NPC looks
-  (FN) and bodies (FB). EDGEfab's session asked the owner on 2026-12-25.
+The owner, 2026-12-25: "EDGEfab deals with things, EDGEnpc deals with persons." EDGEfab's plan had four more pieces of
+character work; they divide this way:
+
+| Proposed stage | From EDGEfab's | What | Where |
+|---|---|---|---|
+| **NA NPC looks** | FN | An NPC's look assembled (body, head, face, hair, eyes, cyberware, clothes) into the game's files and a record, past what CDd does: other body types than V's two, the game's own NPC heads, NPCs not made from V's creator | EDGEnpc |
+| **NB Bodies** | FB | New body shapes on the game's skeleton, kept as an offset from the base body | EDGEnpc; the garments' refit for each body stays EDGEfab's (clothing) |
+| **NC Accessories on the doll** | FWc, its placing half | Rigid items (glasses, gadgets) placed on the doll for either body, where each sits chosen in the Character tab | EDGEnpc; making an accessory stays EDGEfab's |
+| (EDGEfab) | FWc's making half, FWd | Making accessories and wearables, and getting them into the game as items | EDGEfab; EDGEnpc's Wardrobe lists what it makes |
+
+The order and each stage's steps and test are proposals until a stage starts, at the owner's word.
+
+## Open with the owner
 - REDcode #60, the character stage in REDcode's 3D view (filed by this session as EDGEfab's): the doll moves onto it
   when REDcode builds it. The request moves to EDGEnpc's name.
 - Equipment-EX's slots in the Wardrobe (waits on its install).
