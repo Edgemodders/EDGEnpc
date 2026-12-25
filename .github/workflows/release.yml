@@ -1,0 +1,239 @@
+# Builds EDGEnpc: the extension's VSIX (Windows x64, since REDbridge is Windows only; it carries the MCP
+# server too, src/mcp.ts), the MCP server as one file, the Nexus Mods zip and the license notices. The
+# same workflow as REDnode's release.yml, so every EDGE tool releases the same way.
+#
+#   Run workflow (Actions tab)                  builds the files and keeps them as the run's artifact,
+#                                               to install and test before a release
+#   Run workflow, "Make a release" ticked       also publishes the VSIX to the VS Code Marketplace
+#                                               (VSCE_PAT) and Open VSX (OVSX_PAT), tags the commit
+#                                               v<version> and makes the GitHub release with the files,
+#                                               then publishes the server to npm as
+#                                               @edgemodders/edgenpc-mcp with provenance (NPM_TOKEN).
+#                                               Stops first if that tag exists (raise the version with
+#                                               tools/version.mjs), if it is not run on main, if
+#                                               README.md's status line and status badge do not name
+#                                               the version (tools/release/readme-check.mjs), or if
+#                                               docs/changelog.md has no section for the version (the
+#                                               release notes, tools/release/notes.mjs)
+#   ... and "Update Nexus Mods" ticked          also, after the GitHub release, uploads the Nexus zip
+#                                               to the page as the main file's new version (the old
+#                                               one archived, Mod Manager Download off: an extension,
+#                                               not a game mod), adds its changelog and pushes
+#                                               nexus/description.bbcode (the Nexus tool, from
+#                                               EDGErepo at the tag v1; NEXUS_KEY). It checks the page
+#                                               first and stops before building if the description
+#                                               changed on Nexus since the last pull (npm run
+#                                               nexus:pull, merge, commit, run again). If the upload
+#                                               fails after the GitHub release, run
+#                                               node ../EDGErepo/tools/nexus/nexus.mjs release on the
+#                                               dev PC with the release's zip: it skips what is
+#                                               already done.
+#   Run workflow, only "npm only" ticked         publishes this version to npm alone, when its release
+#                                               run stopped before the npm job (the GitHub release
+#                                               must exist). Added 2026-11-25 for 0.2.1
+#
+# The tokens are Edgemodders organisation secrets, shared with REDcode's and EDGEdeck's workflows
+# (NEXUS_KEY with REDnode's and REDagent's).
+# Release gate: make a release only after every test of the builds since the last release has passed
+# (docs/testing.md). Untested or failed means no release.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Make a release (tags this commit v<version>, publishes to the Marketplace, Open VSX and npm). Only after every test has passed
+        type: boolean
+        default: false
+      nexus:
+        description: Update Nexus Mods (with Make a release) - upload the Nexus zip, its changelog and the page's description
+        type: boolean
+        default: false
+      npm_only:
+        description: Finish a release whose run stopped before npm - publish this version to npm only (its GitHub release must exist). Leave the other boxes unticked
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: ${{ !inputs.npm_only }}
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the tags: the Nexus check compares with the previous release's description
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: The extension and the MCP server have one version
+        run: |
+          node tools/version.mjs --check
+          version=$(node -p "require('./extensions/edgenpc/package.json').version")
+          {
+            echo "VERSION=${version}"
+            echo "VSIX=${GITHUB_WORKSPACE}/dist/edgenpc-${version}.vsix"
+            echo "MCP=${GITHUB_WORKSPACE}/dist/edgenpc-mcp-${version}.cjs"
+          } >> "$GITHUB_ENV"
+
+      - name: The version is not released yet
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::Make a release from main, not ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/v${VERSION}" --silent 2>/dev/null; then
+            echo "::error::v${VERSION} is already released. Raise the version with node tools/version.mjs <version>."
+            exit 1
+          fi
+
+      - name: The README says this release
+        if: inputs.release
+        run: node tools/release/readme-check.mjs --version "${VERSION}"
+
+      - name: Release notes from docs/changelog.md
+        if: inputs.release
+        run: |
+          node tools/release/notes.mjs "${VERSION}" --out "${RUNNER_TEMP}/notes.md"
+          node tools/release/notes.mjs "${VERSION}" --nexus --out "${RUNNER_TEMP}/nexus-notes.txt"
+          # Nothing about a paid service on Nexus (the owner, 2026-12-17; nexus/README.md).
+          node tools/nexus-words.mjs nexus/description.bbcode nexus/nexus.json "${RUNNER_TEMP}/nexus-notes.txt"
+
+      # The Nexus tool, shared by the Edgemodders repos at this tag (REDnode's docs/edgerepo.md). Outside
+      # the workspace, so nothing packs it.
+      - name: The Nexus tool
+        if: inputs.release && inputs.nexus
+        run: git -c advice.detachedHead=false clone --quiet --depth 1 --branch v1 https://github.com/Edgemodders/EDGErepo "$RUNNER_TEMP/EDGErepo"
+
+      - name: Nexus Mods can take this release
+        if: inputs.release && inputs.nexus
+        env:
+          NEXUS_KEY: ${{ secrets.NEXUS_KEY }}
+        run: node "$RUNNER_TEMP/EDGErepo/tools/nexus/nexus.mjs" check --version "${VERSION}" --notes "${RUNNER_TEMP}/nexus-notes.txt"
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - name: Package
+        id: package
+        run: |
+          mkdir -p dist
+          npm run mcp:build
+          cp packages/edgenpc-mcp/dist/server.cjs "${MCP}"
+          cd extensions/edgenpc
+          "${GITHUB_WORKSPACE}/node_modules/.bin/vsce" package --no-dependencies --target win32-x64 --out "${VSIX}"
+          cd "${GITHUB_WORKSPACE}"
+          # The Nexus Mods file (nexus/README.md); it also writes dist/THIRD-PARTY-NOTICES.txt.
+          node tools/release/nexus-zip.mjs
+
+      # Open VSX, where EDGEkit gets its extensions, takes a copy with the book in EDGEkit's side bar header. The
+      # Marketplace, GitHub and Nexus get the plain one: VS Code reports that menu as an error of the extension.
+      - name: Package it for EDGEkit
+        run: |
+          mkdir -p dist/open-vsx
+          out="${GITHUB_WORKSPACE}/dist/open-vsx/$(basename "${VSIX}")"
+          node tools/package-extension.mjs --target win32-x64 --out "${out}"
+          echo "OPENVSX=${out}" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: EDGEnpc-build
+          path: |
+            dist/edgenpc-*.vsix
+            dist/open-vsx/*.vsix
+            dist/edgenpc-mcp-*.cjs
+            dist/EDGEnpc-*-nexus.zip
+            dist/THIRD-PARTY-NOTICES.txt
+          if-no-files-found: error
+
+      - name: VS Code Marketplace
+        if: inputs.release
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: node_modules/.bin/vsce publish --packagePath "${VSIX}"
+
+      # Each registry is tried even when another one failed; the run still fails if any of them did.
+      - name: Open VSX
+        if: ${{ inputs.release && !cancelled() && steps.package.outcome == 'success' }}
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -z "${OVSX_PAT}" ]; then
+            echo "::warning::OVSX_PAT is not set; not published to Open VSX"
+            exit 0
+          fi
+          node_modules/.bin/ovsx publish "${OPENVSX:-${VSIX}}" --pat "${OVSX_PAT}"
+
+      - name: GitHub release
+        id: github
+        if: ${{ inputs.release && !cancelled() && steps.package.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${VERSION}" "${VSIX}" "${MCP}" "dist/EDGEnpc-${VERSION}-nexus.zip" dist/THIRD-PARTY-NOTICES.txt --target "${GITHUB_SHA}" --title "EDGEnpc ${VERSION}" --notes-file "${RUNNER_TEMP}/notes.md"
+
+      - name: Nexus Mods
+        if: ${{ inputs.release && inputs.nexus && !cancelled() && steps.github.outcome == 'success' }}
+        env:
+          NEXUS_KEY: ${{ secrets.NEXUS_KEY }}
+        run: node "$RUNNER_TEMP/EDGErepo/tools/nexus/nexus.mjs" release --version "${VERSION}" --zip "dist/EDGEnpc-${VERSION}-nexus.zip" --notes "${RUNNER_TEMP}/nexus-notes.txt"
+
+  # npm_only (2026-11-25, after 0.2.1's Nexus upload failed and npm was skipped): this job alone, for a
+  # version whose GitHub release exists, built from main as the release run would have.
+  npm:
+    needs: build
+    if: ${{ !cancelled() && ((inputs.release && needs.build.result == 'success') || (inputs.npm_only && needs.build.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The version's release exists (npm only)
+        if: inputs.npm_only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./extensions/edgenpc/package.json').version")
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::Finish a release from main, not ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+          if ! gh release view "v${VERSION}" --repo "${GITHUB_REPOSITORY}" > /dev/null; then
+            echo "::error::v${VERSION} has no GitHub release: make the release first (Make a release), not npm only."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+
+      # The bundles, then the license and the notices beside the server (both generated, not committed).
+      - name: Build
+        run: |
+          npm run build
+          node tools/release/notices.mjs
+          cp dist/THIRD-PARTY-NOTICES.txt LICENSE packages/edgenpc-mcp/
+
+      - name: npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm publish --workspace packages/edgenpc-mcp --provenance --access public

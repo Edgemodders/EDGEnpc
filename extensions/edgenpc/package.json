@@ -1,0 +1,163 @@
+{
+  "name": "edgenpc",
+  "displayName": "EDGEnpc",
+  "description": "Design NPCs for Cyberpunk 2077 from the game's own character creator and wardrobe, and add them to your mod as characters of their own, with their faces baked in. Part of the EDGE tools.",
+  "version": "0.1.0",
+  "publisher": "edgemodders",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Edgemodders/EDGEnpc.git",
+    "directory": "extensions/edgenpc"
+  },
+  "homepage": "https://edgemodders.github.io/EDGEnpc/",
+  "bugs": "https://github.com/Edgemodders/EDGEnpc/issues",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "cyberpunk 2077",
+    "modding",
+    "npc",
+    "character creator",
+    "wolvenkit"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onView:edgenpc.desk",
+    "onView:edgenpc.project",
+    "onView:edgenpc.library",
+    "onView:edgenpc.gameAssets",
+    "onWebviewPanel:edgenpc.character",
+    "onCommand:edgenpc.newCharacter",
+    "onCommand:edgenpc.connectAssistant"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "edgenpc",
+          "title": "EDGEnpc",
+          "icon": "images/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "edgenpc": [
+        {
+          "id": "edgenpc.desk",
+          "name": "Desk"
+        },
+        {
+          "id": "edgenpc.project",
+          "name": "Project"
+        },
+        {
+          "id": "edgenpc.library",
+          "name": "Library"
+        },
+        {
+          "id": "edgenpc.gameAssets",
+          "name": "Game Assets"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "edgenpc.desk",
+        "contents": "Your Desk is where characters wait while you design them.\n[New Character...](command:edgenpc.newCharacter)\nOr start from one of the game's presets in Game Assets."
+      },
+      {
+        "view": "edgenpc.project",
+        "contents": "No REDcode project is open. Open one in REDcode to see the characters it holds.",
+        "when": "edgenpc.projectState != empty"
+      },
+      {
+        "view": "edgenpc.project",
+        "contents": "This project has no EDGEnpc characters yet. Right-click a character on the Desk and choose Add to Project as an NPC.",
+        "when": "edgenpc.projectState == empty"
+      },
+      {
+        "view": "edgenpc.library",
+        "contents": "The EDGE Library keeps characters and other assets for every EDGE tool, outside your projects.\n[Set Up the Library...](command:edgenpc.library.setRoot)",
+        "when": "edgenpc.libraryState != rows"
+      },
+      {
+        "view": "edgenpc.library",
+        "contents": "No characters in the Library yet. Right-click a character on the Desk and choose Add to Library.",
+        "when": "edgenpc.libraryState == rows"
+      }
+    ],
+    "commands": [
+      { "command": "edgenpc.newCharacter", "title": "New Character...", "category": "EDGEnpc", "icon": "$(add)" },
+      { "command": "edgenpc.openCharacter", "title": "Open", "category": "EDGEnpc" },
+      { "command": "edgenpc.addCharacterToProject", "title": "Add to Project as an NPC...", "category": "EDGEnpc" },
+      { "command": "edgenpc.addCharacterToLibrary", "title": "Add to Library...", "category": "EDGEnpc" },
+      { "command": "edgenpc.reveal", "title": "Reveal in File Explorer", "category": "EDGEnpc", "icon": "$(folder-opened)" },
+      { "command": "edgenpc.delete", "title": "Delete...", "category": "EDGEnpc" },
+      { "command": "edgenpc.revealInRedcode", "title": "Reveal in REDcode", "category": "EDGEnpc" },
+      { "command": "edgenpc.copyRecord", "title": "Copy Record Name", "category": "EDGEnpc" },
+      { "command": "edgenpc.readGame", "title": "Read the Game's Files", "category": "EDGEnpc" },
+      { "command": "edgenpc.newFromPreset", "title": "New Character from This Preset...", "category": "EDGEnpc" },
+      { "command": "edgenpc.library.setRoot", "title": "Set Up the Library...", "category": "EDGEnpc" },
+      { "command": "edgenpc.refresh", "title": "Refresh", "category": "EDGEnpc", "icon": "$(refresh)" },
+      { "command": "edgenpc.showLog", "title": "Show Log", "category": "EDGEnpc" },
+      { "command": "edgenpc.connectAssistant", "title": "Connect an Assistant (MCP)...", "category": "EDGEnpc" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "edgenpc.newCharacter", "when": "view == edgenpc.desk", "group": "navigation@1" },
+        { "command": "edgenpc.refresh", "when": "view =~ /^edgenpc\\./", "group": "navigation@9" },
+        { "command": "edgenpc.connectAssistant", "when": "view == edgenpc.desk", "group": "2@1" },
+        { "command": "edgenpc.showLog", "when": "view == edgenpc.desk", "group": "2@2" },
+        { "command": "edgenpc.library.setRoot", "when": "view == edgenpc.library", "group": "2@1" }
+      ],
+      "view/item/context": [
+        { "command": "edgenpc.openCharacter", "when": "view == edgenpc.desk && viewItem == character", "group": "0@0" },
+        { "command": "edgenpc.addCharacterToProject", "when": "view == edgenpc.desk && viewItem == character", "group": "0@1" },
+        { "command": "edgenpc.addCharacterToLibrary", "when": "view == edgenpc.desk && viewItem == character", "group": "0@2" },
+        { "command": "edgenpc.reveal", "when": "view == edgenpc.desk && viewItem == character", "group": "inline@1" },
+        { "command": "edgenpc.reveal", "when": "view =~ /^edgenpc\\.(desk|library|project)$/ && viewItem =~ /^(character|libchar|projchar)$/", "group": "1@0" },
+        { "command": "edgenpc.delete", "when": "view == edgenpc.desk && viewItem == character", "group": "9@0" },
+        { "command": "edgenpc.openCharacter", "when": "view == edgenpc.library && viewItem == libchar", "group": "0@0" },
+        { "command": "edgenpc.revealInRedcode", "when": "view == edgenpc.project && viewItem == projchar", "group": "0@0" },
+        { "command": "edgenpc.copyRecord", "when": "view =~ /^edgenpc\\.(project|gameAssets)$/ && viewItem =~ /^(projchar|gameitem)$/", "group": "1@1" },
+        { "command": "edgenpc.newFromPreset", "when": "view == edgenpc.gameAssets && viewItem == gamepreset", "group": "0@0" }
+      ],
+      "commandPalette": [
+        { "command": "edgenpc.openCharacter", "when": "false" },
+        { "command": "edgenpc.addCharacterToProject", "when": "false" },
+        { "command": "edgenpc.addCharacterToLibrary", "when": "false" },
+        { "command": "edgenpc.reveal", "when": "false" },
+        { "command": "edgenpc.delete", "when": "false" },
+        { "command": "edgenpc.revealInRedcode", "when": "false" },
+        { "command": "edgenpc.copyRecord", "when": "false" },
+        { "command": "edgenpc.readGame", "when": "false" },
+        { "command": "edgenpc.newFromPreset", "when": "false" }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "node ../../tools/release/notes.mjs --extension && node esbuild.mjs && node ../../tools/release/notices.mjs --extension",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "node scripts/character-check.mjs"
+  },
+  "devDependencies": {
+    "@edgemodders/edgemat-core": "~0.5.0",
+    "@gltf-transform/core": "4.5.1",
+    "@types/node": "^24.0.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/vscode": "1.70.0",
+    "esbuild": "^0.28.2",
+    "gl-matrix": "3.4.4",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "@edgemodders/edgenpc-mcp",
+  "version": "0.1.0",
+  "description": "EDGEnpc for AI assistants over MCP: design a Cyberpunk 2077 NPC from the game's own character creator and wardrobe, and add it to a WolvenKit project.",
+  "license": "MIT",
+  "author": "Edgemodders",
+  "homepage": "https://edgemodders.github.io/EDGEnpc/",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cyberpunk2077",
+    "modding",
+    "npc",
+    "character-creator"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Edgemodders/EDGEnpc.git",
+    "directory": "packages/edgenpc-mcp"
+  },
+  "bin": {
+    "edgenpc-mcp": "dist/server.cjs"
+  },
+  "files": [
+    "dist/server.cjs",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/server.cjs"
+  },
+  "devDependencies": {
+    "@edgemodders/edgemat-core": "~0.5.0",
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.9.3",
+    "zod": "^3.25.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

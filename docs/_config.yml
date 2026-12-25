@@ -1,0 +1,38 @@
+# GitHub Pages (Jekyll) settings for the docs site.
+# Every markdown page in docs/ renders with the HUD layout in _layouts/default.html.
+# Built and deployed by .github/workflows/pages.yml.
+
+title: EDGEnpc
+url: https://edgemodders.github.io
+baseurl: /EDGEnpc
+repo: https://github.com/Edgemodders/EDGEnpc
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Status bar links, in order.
+nav:
+  - title: Docs
+    url: /
+  - title: Build plan
+    url: /plan.html
+  - title: Design
+    url: /design.html
+  - title: Tests
+    url: /testing.html
+  - title: Changelog
+    url: /changelog.html
+  - title: Dev setup
+    url: /dev-setup.html
+  - title: EDGEfab
+    url: https://edgemodders.github.io/EDGEfab/
+  - title: REDcode
+    url: https://edgemodders.github.io/REDcode/

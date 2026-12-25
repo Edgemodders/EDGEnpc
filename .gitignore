@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.vsix
+*.tsbuildinfo
+.env
+.DS_Store
+
+# never commit game files or data extracted from them
+*.archive
+*.dll
+*.exe
+rtti-dump*
+
+# generated from docs/changelog.md when the extension is packaged (tools/release/notes.mjs)
+extensions/edgenpc/CHANGELOG.md
+extensions/edgenpc/THIRD-PARTY-NOTICES.txt
+# copied beside the MCP server when it goes to npm
+packages/edgenpc-mcp/LICENSE
+packages/edgenpc-mcp/THIRD-PARTY-NOTICES.txt

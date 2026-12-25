@@ -1,0 +1,26 @@
+{
+  // F5 runs EDGEnpc in an extension development host. Build first: npm run build.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // On a scratch Desk and Library: every start copies the MCP server into EDGENPC_DATA\mcp, so a development build
+      // never runs on the modder's own.
+      "name": "Run EDGEnpc (scratch Desk)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}/extensions/edgenpc"],
+      "env": {
+        "EDGENPC_DATA": "${env:TEMP}\\edgenpc-desk",
+        "EDGE_LIBRARY_CONFIG": "${env:TEMP}\\edgenpc-desk\\library.json"
+      },
+      "outFiles": ["${workspaceFolder}/extensions/edgenpc/dist/**/*.js"]
+    },
+    {
+      "name": "Run EDGEnpc",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}/extensions/edgenpc"],
+      "outFiles": ["${workspaceFolder}/extensions/edgenpc/dist/**/*.js"]
+    }
+  ]
+}
