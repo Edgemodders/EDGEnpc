@@ -93,51 +93,403 @@
       }
     ],
     "commands": [
-      { "command": "edgenpc.newCharacter", "title": "New Character...", "category": "EDGEnpc", "icon": "$(add)" },
-      { "command": "edgenpc.openCharacter", "title": "Open", "category": "EDGEnpc" },
-      { "command": "edgenpc.addCharacterToProject", "title": "Add to Project as an NPC...", "category": "EDGEnpc" },
-      { "command": "edgenpc.addCharacterToLibrary", "title": "Add to Library...", "category": "EDGEnpc" },
-      { "command": "edgenpc.reveal", "title": "Reveal in File Explorer", "category": "EDGEnpc", "icon": "$(folder-opened)" },
-      { "command": "edgenpc.delete", "title": "Delete...", "category": "EDGEnpc" },
-      { "command": "edgenpc.revealInRedcode", "title": "Reveal in REDcode", "category": "EDGEnpc" },
-      { "command": "edgenpc.copyRecord", "title": "Copy Record Name", "category": "EDGEnpc" },
-      { "command": "edgenpc.readGame", "title": "Read the Game's Files", "category": "EDGEnpc" },
-      { "command": "edgenpc.newFromPreset", "title": "New Character from This Preset...", "category": "EDGEnpc" },
-      { "command": "edgenpc.library.setRoot", "title": "Set Up the Library...", "category": "EDGEnpc" },
-      { "command": "edgenpc.refresh", "title": "Refresh", "category": "EDGEnpc", "icon": "$(refresh)" },
-      { "command": "edgenpc.showLog", "title": "Show Log", "category": "EDGEnpc" },
-      { "command": "edgenpc.connectAssistant", "title": "Connect an Assistant (MCP)...", "category": "EDGEnpc" }
+      {
+        "command": "edgenpc.newCharacter",
+        "title": "New Character...",
+        "category": "EDGEnpc",
+        "icon": "$(add)"
+      },
+      {
+        "command": "edgenpc.openCharacter",
+        "title": "Open",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.addCharacterToProject",
+        "title": "Add to Project as an NPC...",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.addCharacterToLibrary",
+        "title": "Add to Library...",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.reveal",
+        "title": "Reveal in File Explorer",
+        "category": "EDGEnpc",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "edgenpc.delete",
+        "title": "Delete...",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.revealInRedcode",
+        "title": "Reveal in REDcode",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.copyRecord",
+        "title": "Copy Record Name",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.readGame",
+        "title": "Read the Game's Files",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.newFromPreset",
+        "title": "New Character from This Preset...",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.library.setRoot",
+        "title": "Set Up the Library...",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.refresh",
+        "title": "Refresh",
+        "category": "EDGEnpc",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "edgenpc.showLog",
+        "title": "Show Log",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.connectAssistant",
+        "title": "Connect an Assistant (MCP)...",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.desk.filter",
+        "title": "Filter...",
+        "category": "EDGEnpc",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgenpc.desk.filterOn",
+        "title": "Filter... (on)",
+        "category": "EDGEnpc",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgenpc.desk.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEnpc",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgenpc.project.filter",
+        "title": "Filter...",
+        "category": "EDGEnpc",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgenpc.project.filterOn",
+        "title": "Filter... (on)",
+        "category": "EDGEnpc",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgenpc.project.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEnpc",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgenpc.library.filter",
+        "title": "Filter...",
+        "category": "EDGEnpc",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgenpc.library.filterOn",
+        "title": "Filter... (on)",
+        "category": "EDGEnpc",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgenpc.library.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEnpc",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgenpc.gameAssets.filter",
+        "title": "Filter...",
+        "category": "EDGEnpc",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "edgenpc.gameAssets.filterOn",
+        "title": "Filter... (on)",
+        "category": "EDGEnpc",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "edgenpc.gameAssets.clearFilter",
+        "title": "Clear the Filter",
+        "category": "EDGEnpc",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "edgenpc.gameAssets.search",
+        "title": "Search...",
+        "category": "EDGEnpc",
+        "icon": "$(search)"
+      },
+      {
+        "command": "edgenpc.gameAssets.clearSearch",
+        "title": "Clear the Search",
+        "category": "EDGEnpc",
+        "icon": "$(clear-all)"
+      }
     ],
     "menus": {
       "view/title": [
-        { "command": "edgenpc.newCharacter", "when": "view == edgenpc.desk", "group": "navigation@1" },
-        { "command": "edgenpc.refresh", "when": "view =~ /^edgenpc\\./", "group": "navigation@9" },
-        { "command": "edgenpc.connectAssistant", "when": "view == edgenpc.desk", "group": "2@1" },
-        { "command": "edgenpc.showLog", "when": "view == edgenpc.desk", "group": "2@2" },
-        { "command": "edgenpc.library.setRoot", "when": "view == edgenpc.library", "group": "2@1" }
+        {
+          "command": "edgenpc.newCharacter",
+          "when": "view == edgenpc.desk",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgenpc.refresh",
+          "when": "view =~ /^edgenpc\\./",
+          "group": "navigation@9"
+        },
+        {
+          "command": "edgenpc.connectAssistant",
+          "when": "view == edgenpc.desk",
+          "group": "2@1"
+        },
+        {
+          "command": "edgenpc.showLog",
+          "when": "view == edgenpc.desk",
+          "group": "2@2"
+        },
+        {
+          "command": "edgenpc.library.setRoot",
+          "when": "view == edgenpc.library",
+          "group": "2@1"
+        },
+        {
+          "command": "edgenpc.desk.filter",
+          "when": "view == edgenpc.desk && !edgenpc.deskFiltered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgenpc.desk.filterOn",
+          "when": "view == edgenpc.desk && edgenpc.deskFiltered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgenpc.desk.clearFilter",
+          "when": "view == edgenpc.desk && edgenpc.deskFiltered",
+          "group": "navigation@7"
+        },
+        {
+          "command": "edgenpc.project.filter",
+          "when": "view == edgenpc.project && !edgenpc.projectFiltered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgenpc.project.filterOn",
+          "when": "view == edgenpc.project && edgenpc.projectFiltered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgenpc.project.clearFilter",
+          "when": "view == edgenpc.project && edgenpc.projectFiltered",
+          "group": "navigation@7"
+        },
+        {
+          "command": "edgenpc.library.filter",
+          "when": "view == edgenpc.library && !edgenpc.libraryFiltered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgenpc.library.filterOn",
+          "when": "view == edgenpc.library && edgenpc.libraryFiltered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgenpc.library.clearFilter",
+          "when": "view == edgenpc.library && edgenpc.libraryFiltered",
+          "group": "navigation@7"
+        },
+        {
+          "command": "edgenpc.gameAssets.filter",
+          "when": "view == edgenpc.gameAssets && !edgenpc.gameAssetsFiltered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgenpc.gameAssets.filterOn",
+          "when": "view == edgenpc.gameAssets && edgenpc.gameAssetsFiltered",
+          "group": "navigation@6"
+        },
+        {
+          "command": "edgenpc.gameAssets.clearFilter",
+          "when": "view == edgenpc.gameAssets && edgenpc.gameAssetsFiltered",
+          "group": "navigation@7"
+        },
+        {
+          "command": "edgenpc.gameAssets.search",
+          "when": "view == edgenpc.gameAssets",
+          "group": "navigation@4"
+        },
+        {
+          "command": "edgenpc.gameAssets.clearSearch",
+          "when": "view == edgenpc.gameAssets && edgenpc.gameAssetsSearched && !edgenpc.gameAssetsFiltered",
+          "group": "navigation@7"
+        }
       ],
       "view/item/context": [
-        { "command": "edgenpc.openCharacter", "when": "view == edgenpc.desk && viewItem == character", "group": "0@0" },
-        { "command": "edgenpc.addCharacterToProject", "when": "view == edgenpc.desk && viewItem == character", "group": "0@1" },
-        { "command": "edgenpc.addCharacterToLibrary", "when": "view == edgenpc.desk && viewItem == character", "group": "0@2" },
-        { "command": "edgenpc.reveal", "when": "view == edgenpc.desk && viewItem == character", "group": "inline@1" },
-        { "command": "edgenpc.reveal", "when": "view =~ /^edgenpc\\.(desk|library|project)$/ && viewItem =~ /^(character|libchar|projchar)$/", "group": "1@0" },
-        { "command": "edgenpc.delete", "when": "view == edgenpc.desk && viewItem == character", "group": "9@0" },
-        { "command": "edgenpc.openCharacter", "when": "view == edgenpc.library && viewItem == libchar", "group": "0@0" },
-        { "command": "edgenpc.revealInRedcode", "when": "view == edgenpc.project && viewItem == projchar", "group": "0@0" },
-        { "command": "edgenpc.copyRecord", "when": "view =~ /^edgenpc\\.(project|gameAssets)$/ && viewItem =~ /^(projchar|gameitem)$/", "group": "1@1" },
-        { "command": "edgenpc.newFromPreset", "when": "view == edgenpc.gameAssets && viewItem == gamepreset", "group": "0@0" }
+        {
+          "command": "edgenpc.openCharacter",
+          "when": "view == edgenpc.desk && viewItem == character",
+          "group": "0@0"
+        },
+        {
+          "command": "edgenpc.addCharacterToProject",
+          "when": "view == edgenpc.desk && viewItem == character",
+          "group": "0@1"
+        },
+        {
+          "command": "edgenpc.addCharacterToLibrary",
+          "when": "view == edgenpc.desk && viewItem == character",
+          "group": "0@2"
+        },
+        {
+          "command": "edgenpc.reveal",
+          "when": "view == edgenpc.desk && viewItem == character",
+          "group": "inline@1"
+        },
+        {
+          "command": "edgenpc.reveal",
+          "when": "view =~ /^edgenpc\\.(desk|library|project)$/ && viewItem =~ /^(character|libchar|projchar)$/",
+          "group": "1@0"
+        },
+        {
+          "command": "edgenpc.delete",
+          "when": "view == edgenpc.desk && viewItem == character",
+          "group": "9@0"
+        },
+        {
+          "command": "edgenpc.openCharacter",
+          "when": "view == edgenpc.library && viewItem == libchar",
+          "group": "0@0"
+        },
+        {
+          "command": "edgenpc.revealInRedcode",
+          "when": "view == edgenpc.project && viewItem == projchar",
+          "group": "0@0"
+        },
+        {
+          "command": "edgenpc.copyRecord",
+          "when": "view =~ /^edgenpc\\.(project|gameAssets)$/ && viewItem =~ /^(projchar|gameitem)$/",
+          "group": "1@1"
+        },
+        {
+          "command": "edgenpc.newFromPreset",
+          "when": "view == edgenpc.gameAssets && viewItem == gamepreset",
+          "group": "0@0"
+        }
       ],
       "commandPalette": [
-        { "command": "edgenpc.openCharacter", "when": "false" },
-        { "command": "edgenpc.addCharacterToProject", "when": "false" },
-        { "command": "edgenpc.addCharacterToLibrary", "when": "false" },
-        { "command": "edgenpc.reveal", "when": "false" },
-        { "command": "edgenpc.delete", "when": "false" },
-        { "command": "edgenpc.revealInRedcode", "when": "false" },
-        { "command": "edgenpc.copyRecord", "when": "false" },
-        { "command": "edgenpc.readGame", "when": "false" },
-        { "command": "edgenpc.newFromPreset", "when": "false" }
+        {
+          "command": "edgenpc.openCharacter",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.addCharacterToProject",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.addCharacterToLibrary",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.reveal",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.delete",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.revealInRedcode",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.copyRecord",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.readGame",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.newFromPreset",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.desk.filter",
+          "when": "view == edgenpc.desk || focusedView == edgenpc.desk"
+        },
+        {
+          "command": "edgenpc.desk.filterOn",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.desk.clearFilter",
+          "when": "edgenpc.deskFiltered"
+        },
+        {
+          "command": "edgenpc.project.filter",
+          "when": "view == edgenpc.project || focusedView == edgenpc.project"
+        },
+        {
+          "command": "edgenpc.project.filterOn",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.project.clearFilter",
+          "when": "edgenpc.projectFiltered"
+        },
+        {
+          "command": "edgenpc.library.filter",
+          "when": "view == edgenpc.library || focusedView == edgenpc.library"
+        },
+        {
+          "command": "edgenpc.library.filterOn",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.library.clearFilter",
+          "when": "edgenpc.libraryFiltered"
+        },
+        {
+          "command": "edgenpc.gameAssets.filter",
+          "when": "view == edgenpc.gameAssets || focusedView == edgenpc.gameAssets"
+        },
+        {
+          "command": "edgenpc.gameAssets.filterOn",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.gameAssets.clearFilter",
+          "when": "edgenpc.gameAssetsFiltered"
+        },
+        {
+          "command": "edgenpc.gameAssets.clearSearch",
+          "when": "edgenpc.gameAssetsSearched"
+        }
       ]
     }
   },

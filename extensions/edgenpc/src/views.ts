@@ -2,17 +2,21 @@
 // the open REDcode project holds), Library (character items in the EDGE Library) and Game Assets (the game's own
 // character creator presets and clothes, read once and kept). Each row's click opens its editor tab, so there is no
 // Properties view: the Character tab is where a character's properties are.
+//
+// Every view has Filter (names and paths, in place) and Game Assets has Search too (the clothes by loose words, through
+// edgemat-core's item search), as every EDGE tool's views do (viewQuery.ts). A row folded by hand stays folded.
 
-import * as path from "node:path";
 import * as vscode from "vscode";
 import {
-  choicesOf, clothesOf, changedControls, describeCharacter, findItem, keptCreator, keptWardrobe, libraryFolder, libraryRoot, listCharacters,
+  choicesOf, clothesOf, changedControls, describeCharacter, findItem, keptCreator, keptWardrobe, libraryAssets, libraryFolder, libraryRoot, listCharacters,
   projectCharacters, projectFolders, slotItems, BaseSlots, CharacterGenders, genderWord,
   type CharacterGender, type CharacterItem, type LibraryAsset, type ProjectCharacter,
 } from "./core";
 import { redcode, redcodeActivated } from "./redcode";
+import { OpenRows, ViewQuery } from "./viewQuery";
 
 type Line = { kind: "line"; label: string; detail?: string; icon: string; tooltip?: string };
+type Note = { kind: "note"; text: string; tip?: string };
 const line = (label: string, icon: string, detail?: string, tooltip?: string): Line => ({ kind: "line", label, icon, detail, tooltip });
 
 function lineItem(l: Line): vscode.TreeItem {
@@ -23,20 +27,43 @@ function lineItem(l: Line): vscode.TreeItem {
   return t;
 }
 
+function noteItem(n: Note): vscode.TreeItem {
+  const t = new vscode.TreeItem(n.text, vscode.TreeItemCollapsibleState.None);
+  t.iconPath = new vscode.ThemeIcon("info");
+  t.tooltip = n.tip;
+  return t;
+}
+
+/** The rows a query left, or a note saying which of the two emptied the view. */
+function shown<T>(q: ViewQuery, rows: T[], total: number, hits = total): (T | Note)[] {
+  q.mark(rows.length, total);
+  if (!rows.length && total) {
+    const text = q.emptyNote(hits);
+    if (text) return [{ kind: "note", text, tip: q.emptyTip(hits) }];
+  }
+  return rows;
+}
+
 // ---- Desk ---------------------------------------------------------------------------------------------------------
 
-export type DeskNode = { kind: "character"; item: CharacterItem } | Line;
+export type DeskNode = { kind: "character"; item: CharacterItem } | Line | Note;
 
 export class DeskView implements vscode.TreeDataProvider<DeskNode> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  readonly query = new ViewQuery("desk", "Desk", () => this.refresh());
+  readonly open = new OpenRows<DeskNode>((n) => (n.kind === "character" ? n.item.folder : undefined), () => !!this.query.filter);
 
   refresh(): void {
     this.changed.fire();
   }
 
   getChildren(node?: DeskNode): DeskNode[] {
-    if (!node) return listCharacters().map((item) => ({ kind: "character", item }));
+    if (!node) {
+      const all = listCharacters();
+      const rows = all.filter((c) => this.query.passes([c.title, c.name])).map((item) => ({ kind: "character" as const, item }));
+      return shown(this.query, rows, all.length);
+    }
     if (node.kind !== "character") return [];
     const c = node.item;
     const d = describeCharacter(c);
@@ -57,8 +84,9 @@ export class DeskView implements vscode.TreeDataProvider<DeskNode> {
 
   getTreeItem(node: DeskNode): vscode.TreeItem {
     if (node.kind === "line") return lineItem(node);
+    if (node.kind === "note") return noteItem(node);
     const c = node.item;
-    const t = new vscode.TreeItem(c.title, vscode.TreeItemCollapsibleState.Collapsed);
+    const t = new vscode.TreeItem(c.title, this.open.state(node, vscode.TreeItemCollapsibleState.Collapsed));
     t.description = genderWord(c.record.gender);
     t.iconPath = new vscode.ThemeIcon("person");
     t.tooltip = new vscode.MarkdownString(`**${c.title}**\n\nA character, ${c.record.gender}\n\n${c.folder}`);
@@ -74,11 +102,12 @@ export const deskFolderOf = (item: unknown): string | undefined =>
 
 // ---- Project ------------------------------------------------------------------------------------------------------
 
-export type ProjectNode = { kind: "projchar"; character: ProjectCharacter } | Line;
+export type ProjectNode = { kind: "projchar"; character: ProjectCharacter } | Note;
 
 export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  readonly query = new ViewQuery("project", "project's characters", () => this.refresh());
   private watcher?: vscode.FileSystemWatcher;
 
   constructor(context: vscode.ExtensionContext) {
@@ -99,11 +128,12 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
       this.watcher.onDidChange(fire);
       this.watcher.onDidDelete(fire);
     }
-    void vscode.commands.executeCommand("setContext", "edgenpc.projectState", !p ? "none" : this.rows().length ? "rows" : "empty");
     this.refresh();
   }
 
   refresh(): void {
+    const p = redcode()?.project?.();
+    void vscode.commands.executeCommand("setContext", "edgenpc.projectState", !p ? "none" : this.rows().length ? "rows" : "empty");
     this.changed.fire();
   }
 
@@ -119,11 +149,13 @@ export class ProjectView implements vscode.TreeDataProvider<ProjectNode> {
 
   getChildren(node?: ProjectNode): ProjectNode[] {
     if (node) return [];
-    return this.rows().map((character) => ({ kind: "projchar", character }));
+    const all = this.rows();
+    const rows = all.filter((c) => this.query.passes([c.title, c.name, c.record, c.ent])).map((character) => ({ kind: "projchar" as const, character }));
+    return shown(this.query, rows, all.length);
   }
 
   getTreeItem(node: ProjectNode): vscode.TreeItem {
-    if (node.kind === "line") return lineItem(node);
+    if (node.kind === "note") return noteItem(node);
     const c = node.character;
     const t = new vscode.TreeItem(c.title, vscode.TreeItemCollapsibleState.None);
     t.description = c.record;
@@ -146,31 +178,52 @@ export const projectRecordOf = (item: unknown): string | undefined =>
 
 // ---- Library ------------------------------------------------------------------------------------------------------
 
-export type LibraryNode = { kind: "folder"; rel: string; name: string } | { kind: "libchar"; asset: LibraryAsset };
+export type LibraryNode = { kind: "folder"; rel: string; name: string } | { kind: "libchar"; asset: LibraryAsset } | Note;
 
 export class LibraryView implements vscode.TreeDataProvider<LibraryNode> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  readonly query = new ViewQuery("library", "Library's characters", () => this.refresh());
+  readonly open = new OpenRows<LibraryNode>((n) => (n.kind === "folder" ? n.rel : undefined), () => !!this.query.filter);
 
   refresh(): void {
     void vscode.commands.executeCommand("setContext", "edgenpc.libraryState", libraryRoot() ? "rows" : "none");
     this.changed.fire();
   }
 
+  /** The folders holding a character that passes the filter (every folder up from it), when a filter is on. */
+  private passingFolders(root: string): { folders: Set<string>; shown: number; total: number } | undefined {
+    if (!this.query.filter) return undefined;
+    const all = libraryAssets(root, "character");
+    const passing = all.filter((a) => this.query.passes([a.title, a.name, a.rel]));
+    const folders = new Set<string>();
+    for (const a of passing) {
+      const parts = a.rel.split("/").slice(0, -1);
+      for (let i = 1; i <= parts.length; i++) folders.add(parts.slice(0, i).join("/"));
+    }
+    return { folders, shown: passing.length, total: all.length };
+  }
+
   getChildren(node?: LibraryNode): LibraryNode[] {
     const root = libraryRoot();
-    if (!root || node?.kind === "libchar") return [];
-    const f = libraryFolder(root, node?.rel ?? "");
+    if (!root || (node && node.kind !== "folder")) return [];
+    const f = libraryFolder(root, node?.kind === "folder" ? node.rel : "");
+    const pass = this.passingFolders(root);
     // Folders, and this tool's own items: characters. Other tools' items show in their own views.
-    return [
-      ...f.folders.map((x) => ({ kind: "folder" as const, rel: x.rel, name: x.name })),
-      ...f.assets.filter((a) => a.kind === "character").map((asset) => ({ kind: "libchar" as const, asset })),
+    const rows: LibraryNode[] = [
+      ...f.folders.filter((x) => !pass || pass.folders.has(x.rel)).map((x) => ({ kind: "folder" as const, rel: x.rel, name: x.name })),
+      ...f.assets.filter((a) => a.kind === "character" && this.query.passes([a.title, a.name, a.rel])).map((asset) => ({ kind: "libchar" as const, asset })),
     ];
+    if (node) return rows;
+    if (pass) return shown(this.query, rows, pass.total, pass.total) as LibraryNode[];
+    this.query.mark();
+    return rows;
   }
 
   getTreeItem(node: LibraryNode): vscode.TreeItem {
+    if (node.kind === "note") return noteItem(node);
     if (node.kind === "folder") {
-      const t = new vscode.TreeItem(node.name, vscode.TreeItemCollapsibleState.Collapsed);
+      const t = new vscode.TreeItem(node.name, this.open.state(node, this.query.filter ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed));
       t.iconPath = vscode.ThemeIcon.Folder;
       t.contextValue = "libfolder";
       return t;
@@ -195,48 +248,83 @@ export const libraryFolderOf = (item: unknown): string | undefined =>
 
 export type GameNode =
   | { kind: "group"; group: "presets" | "clothes" }
-  | { kind: "gender"; group: "presets"; gender: CharacterGender }
+  | { kind: "gender"; gender: CharacterGender }
   | { kind: "preset"; gender: CharacterGender; name: string }
   | { kind: "slot"; slot: string; label: string }
   | { kind: "item"; id: string; name: string }
-  | { kind: "read"; what: "creator" | "wardrobe" };
+  | { kind: "read"; what: "creator" | "wardrobe" }
+  | Note;
 
 export class GameAssetsView implements vscode.TreeDataProvider<GameNode> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  readonly query = new ViewQuery("gameAssets", "game's presets and clothes", () => this.refresh());
+  readonly open = new OpenRows<GameNode>(
+    (n) => (n.kind === "group" ? n.group : n.kind === "gender" ? `presets/${n.gender}` : n.kind === "slot" ? `clothes/${n.slot}` : undefined),
+    () => !!this.query.filter || !!this.query.search,
+  );
 
   refresh(): void {
     this.changed.fire();
   }
 
+  private presets(gender: CharacterGender): string[] {
+    const c = keptCreator(gender);
+    // A search is about clothes; the presets pass the filter only.
+    if (this.query.search) return [];
+    return (c?.presets ?? []).map((p) => p.name).filter((name) => this.query.passes([name]));
+  }
+
+  private items(slot: string): { id: string; name: string }[] {
+    const w = keptWardrobe();
+    if (!w) return [];
+    const found = slotItems(w, slot, this.query.search?.text);
+    return found.filter((i) => this.query.passes([i.name, i.id])).map((i) => ({ id: i.id, name: i.name }));
+  }
+
   getChildren(node?: GameNode): GameNode[] {
-    if (!node) return [{ kind: "group", group: "presets" }, { kind: "group", group: "clothes" }];
-    if (node.kind === "group" && node.group === "presets") return CharacterGenders.map((gender) => ({ kind: "gender", group: "presets", gender }));
+    const querying = !!this.query.filter || !!this.query.search;
+    if (!node) {
+      const groups: GameNode[] = [{ kind: "group", group: "presets" }, { kind: "group", group: "clothes" }];
+      if (!querying) {
+        this.query.mark();
+        return groups;
+      }
+      const presets = CharacterGenders.reduce((n, g) => n + this.presets(g as CharacterGender).length, 0);
+      const clothes = BaseSlots.reduce((n, s) => n + this.items(s.id).length, 0);
+      const rows = groups.filter((g) => (g.kind === "group" && g.group === "presets" ? presets : clothes) > 0);
+      const total = CharacterGenders.reduce((n, g) => n + (keptCreator(g as CharacterGender)?.presets.length ?? 0), 0) + (keptWardrobe()?.items.length ?? 0);
+      return shown(this.query, rows, total, presets + clothes) as GameNode[];
+    }
+    if (node.kind === "group" && node.group === "presets") {
+      return CharacterGenders.filter((g) => !querying || this.presets(g as CharacterGender).length).map((gender) => ({ kind: "gender" as const, gender: gender as CharacterGender }));
+    }
     if (node.kind === "gender") {
-      const c = keptCreator(node.gender);
-      return c ? c.presets.map((p) => ({ kind: "preset", gender: node.gender, name: p.name })) : [{ kind: "read", what: "creator" }];
+      return keptCreator(node.gender) ? this.presets(node.gender).map((name) => ({ kind: "preset" as const, gender: node.gender, name })) : [{ kind: "read", what: "creator" }];
     }
     if (node.kind === "group" && node.group === "clothes") {
-      return keptWardrobe() ? BaseSlots.map((s) => ({ kind: "slot", slot: s.id, label: s.label })) : [{ kind: "read", what: "wardrobe" }];
+      if (!keptWardrobe()) return [{ kind: "read", what: "wardrobe" }];
+      return BaseSlots.filter((s) => !querying || this.items(s.id).length).map((s) => ({ kind: "slot" as const, slot: s.id, label: s.label }));
     }
-    if (node.kind === "slot") {
-      const w = keptWardrobe();
-      return w ? slotItems(w, node.slot).map((i) => ({ kind: "item", id: i.id, name: i.name })) : [];
-    }
+    if (node.kind === "slot") return this.items(node.slot).map((i) => ({ kind: "item" as const, ...i }));
     return [];
   }
 
   getTreeItem(node: GameNode): vscode.TreeItem {
     const C = vscode.TreeItemCollapsibleState;
+    const querying = !!this.query.filter || !!this.query.search;
+    const folder = (n: GameNode) => this.open.state(n, querying ? C.Expanded : C.Collapsed);
     switch (node.kind) {
+      case "note":
+        return noteItem(node);
       case "group": {
-        const t = new vscode.TreeItem(node.group === "presets" ? "Character creator presets" : "Clothes", C.Collapsed);
+        const t = new vscode.TreeItem(node.group === "presets" ? "Character creator presets" : "Clothes", folder(node));
         t.iconPath = new vscode.ThemeIcon(node.group === "presets" ? "account" : "tag");
         t.tooltip = node.group === "presets" ? "The game's own presets from its character creator: New Character from one starts a design from it." : "The game's clothes in the nine base slots.";
         return t;
       }
       case "gender": {
-        const t = new vscode.TreeItem(genderWord(node.gender), C.Collapsed);
+        const t = new vscode.TreeItem(genderWord(node.gender), folder(node));
         t.iconPath = new vscode.ThemeIcon("person");
         return t;
       }
@@ -249,7 +337,7 @@ export class GameAssetsView implements vscode.TreeDataProvider<GameNode> {
         return t;
       }
       case "slot": {
-        const t = new vscode.TreeItem(node.label, C.Collapsed);
+        const t = new vscode.TreeItem(node.label, folder(node));
         t.iconPath = new vscode.ThemeIcon("tag");
         return t;
       }
@@ -277,5 +365,3 @@ export const gamePresetOf = (item: unknown): { gender: CharacterGender; name: st
 
 export const gameItemOf = (item: unknown): { id: string; name: string } | undefined =>
   item && typeof item === "object" && (item as GameNode).kind === "item" ? (item as { id: string; name: string }) : undefined;
-
-export const basename = (p: string) => path.basename(p);

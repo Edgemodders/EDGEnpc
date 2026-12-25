@@ -18,10 +18,39 @@ Part A of every stage is `node scripts/character-check.mjs` in `extensions/edgen
 
 | Test | Kind | Phase | Last run | Result |
 |---|---|---|---|---|
+| [NP1: The four views, Search and Filter](#np1-the-four-views-search-and-filter) | In VS Code, by EDGEweb's script or the owner | EDGEnpc | not run | **Not run** (10 steps) |
 | [CDd: Into the game as an NPC](#cdd-into-the-game-as-an-npc) | Offline by Claude (a scratch Desk, Library and projects, the MCP server, REDbridge reads); VS Code steps by script or the owner; the game by the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (78 checks, 146 with the game's files, with the face bake since run 2). Part B **partly run** (EDGEweb by script on `2806d46`: all 6 as expected; its findings fixed, step 7, the Project view's Characters, added for the next run). Part C **pass** (2026-12-25, EF16: steps 3 and 4 after two fixes found in the sitting, the face's visual controller and the scanner's name) |
 | [CDc: The Wardrobe](#cdc-the-wardrobe) | Offline by Claude (a scratch Desk, a wardrobe made in the script, the MCP server, REDbridge reads); VS Code steps by script or the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (65 checks, 111 with the game's files; 146 on `character` now). Part B **as expected** (EDGEweb by script on `2806d46`: all 8; its findings fixed); step 2's Look the owner's |
 | [CDb: Body and Face](#cdb-body-and-face) | Offline by Claude (a scratch Desk, a creator made in the script, the MCP server, REDbridge reads); VS Code steps by script or the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (52 checks, 85 with the game's files; 146 on `character` now). Part B **as expected** (EDGEweb by script on `2806d46`: all 10; its findings fixed); step 1's Look the owner's |
 | [CDa: The doll](#cda-the-doll) | Offline by Claude (a scratch Desk, the MCP server, REDbridge reads); VS Code steps by script or the owner; the game by the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (33 checks, 44 with the game's files; 146 on `character` now). Part B **as expected** (EDGEweb by script on `2806d46`: all 8; the doll after a reload fixed); steps 2 and 3's Looks the owner's. Part C **pass** (2026-12-25, EF16, all 3) |
+
+## NP1: The four views, Search and Filter
+
+EDGEnpc's own side bar, built 2026-12-25 when it became a tool of its own: **Desk**, **Project**, **Library** and **Game
+Assets** (the game's character creator presets and clothes), each with **Filter** (names and paths, in place; its funnel
+filled while on) and Game Assets with **Search** too (the clothes by loose words). The EDGE tools' rules (EDGEweb's
+CLAUDE.md, Search and Filter): one Clear in the filter's place; the header says what is on; an empty list says which of
+the two emptied it; a row folded by hand stays folded while a filter is on (the owner, 2026-12-25).
+
+**Before:** the EDGEnpc checkout in VS Code, `npm install` and `npm run build`, **Run and Debug**, **Run EDGEnpc (scratch
+Desk)**, F5; REDcode installed with its game path; a scratch REDcode project open; no game. Two characters on the Desk
+(New Character..., named Night owl and Ripperdoc), Ripperdoc added to the project (Add to Project as an NPC).
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Open EDGEnpc's side bar (the person in brackets) | Four views: Desk, Project, Library, Game Assets |
+| 2 | Desk: **Filter...**, type `owl` | Only Night owl; the header says Filter: owl (1 of 2); the funnel is filled; one Clear button beside it |
+| 3 | Desk: fold Night owl if it is open, then **Filter...** again and type `night` | Night owl stays folded |
+| 4 | Desk: **Clear the Filter** | Both characters; the funnel is plain again |
+| 5 | Desk: **Filter...**, type `zzz` | "Nothing passes the filter"; Clear the Filter brings both back |
+| 6 | Project | Ripperdoc, its record `Character.<mod>_ripperdoc` beside it; click it | REDcode's Project view shows its `.ent` |
+| 7 | Library: **Set Up the Library...** to a scratch folder, then Add to Library on Night owl | Night owl in the Library view, in the folder picked, with its version |
+| 8 | Game Assets: **Character creator presets**, **Female** (the first time: Read the game's character creator) | The game's presets; click one, give a name | A new character on the Desk from that preset, its Character tab open |
+| 9 | Game Assets: **Search...**, type `leather jacket` | Only Clothes, with the slots that hold a match open, the jackets listed; the header says Search: "leather jacket" |
+| 10 | Game Assets: **Filter...** with the search on, type `aviator`; then **Clear the Filter**, then **Clear the Search** | The search's hits narrowed to aviator jackets; clearing one keeps the other; then the whole tree |
+
+| Run | Date | Build | Result |
+|---|---|---|---|
 
 ## CDa: The doll
 

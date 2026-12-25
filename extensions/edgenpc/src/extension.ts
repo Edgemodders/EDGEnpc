@@ -25,13 +25,31 @@ export function activate(context: vscode.ExtensionContext): void {
   const project = new ProjectView(context);
   const library = new LibraryView();
   const game = new GameAssetsView();
-  context.subscriptions.push(
-    vscode.window.createTreeView("edgenpc.desk", { treeDataProvider: desk, showCollapseAll: true }),
-    vscode.window.createTreeView("edgenpc.project", { treeDataProvider: project }),
-    vscode.window.createTreeView("edgenpc.library", { treeDataProvider: library, showCollapseAll: true }),
-    vscode.window.createTreeView("edgenpc.gameAssets", { treeDataProvider: game, showCollapseAll: true }),
-  );
+  const deskTree = vscode.window.createTreeView("edgenpc.desk", { treeDataProvider: desk, showCollapseAll: true });
+  const projectTree = vscode.window.createTreeView("edgenpc.project", { treeDataProvider: project });
+  const libraryTree = vscode.window.createTreeView("edgenpc.library", { treeDataProvider: library, showCollapseAll: true });
+  const gameTree = vscode.window.createTreeView("edgenpc.gameAssets", { treeDataProvider: game, showCollapseAll: true });
+  desk.query.attach(deskTree);
+  project.query.attach(projectTree);
+  library.query.attach(libraryTree);
+  game.query.attach(gameTree);
+  context.subscriptions.push(deskTree, projectTree, libraryTree, gameTree, ...desk.open.watch(deskTree), ...library.open.watch(libraryTree), ...game.open.watch(gameTree));
   library.refresh();
+
+  // Search and Filter, as every EDGE tool's views have them: Filter on all four (its funnel filled while on, with the
+  // same command), Search on Game Assets (the clothes by loose words).
+  const queries = { desk: desk.query, project: project.query, library: library.query, gameAssets: game.query };
+  for (const [key, q] of Object.entries(queries)) {
+    context.subscriptions.push(
+      vscode.commands.registerCommand(`edgenpc.${key}.filter`, () => q.askFilter()),
+      vscode.commands.registerCommand(`edgenpc.${key}.filterOn`, () => q.askFilter()),
+      vscode.commands.registerCommand(`edgenpc.${key}.clearFilter`, () => q.setFilter()),
+    );
+  }
+  context.subscriptions.push(
+    vscode.commands.registerCommand("edgenpc.gameAssets.search", () => game.query.askSearch("Loose words for the game's clothes: a name, a part of one, a kind (leather jacket, boots, aviator)")),
+    vscode.commands.registerCommand("edgenpc.gameAssets.clearSearch", () => game.query.setSearch()),
+  );
 
   const bridged = <T>(title: string, run: Parameters<typeof withBridge<T>>[2]) => withBridge<T>(log, title, run);
   const folderOf = (item: unknown) => deskFolderOf(item) ?? libraryFolderOf(item) ?? (typeof item === "string" ? item : undefined);
