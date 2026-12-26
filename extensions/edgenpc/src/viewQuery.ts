@@ -130,12 +130,17 @@ export class ViewQuery {
 /**
  * Which rows the modder opened or closed, kept by the view itself: VS Code forgets a row's state once a filter or a
  * search has hidden it, so a folder that was open came back folded after Clear the Filter (EDGEfx's finding, its
- * efccda6). Recorded always, a filter or search on or not. A row folded by hand stays folded, a filter or search on or
- * not (the owner, 2026-12-25: "It stays as I left it: folded stays folded, in every tool"); otherwise, while one is on,
- * the view opens rows by its own rules. `key` names a row; undefined for rows that don't open.
+ * efccda6). The owner's rule for every tool (2026-12-25, through EDGEweb): "a row you fold while filtering stays folded,
+ * even if you change the filter's words or clear it, until you start a new filter that finds something inside it."
+ * So every open and fold is kept (`open`, what Clear gives back), and those made while a filter or search is on are kept
+ * apart too (`now`), only until both are off: under a filter or search a row is as it was set since that one came on,
+ * else as the view opens it (a new filter opens a row it finds something in, even one folded before). `key` names a
+ * row; undefined for rows that don't open.
  */
 export class OpenRows<T> {
   private readonly open = new Map<string, boolean>();
+  /** Opens and folds made since the current filter or search came on; emptied when both are off. */
+  private readonly now = new Map<string, boolean>();
 
   constructor(private readonly key: (row: T) => string | undefined, private readonly querying: () => boolean) {}
 
@@ -146,15 +151,22 @@ export class OpenRows<T> {
 
   private set(row: T, open: boolean): void {
     const k = this.key(row);
-    if (k !== undefined) this.open.set(k, open);
+    if (k === undefined) return;
+    this.open.set(k, open);
+    if (this.querying()) this.now.set(k, open);
+    else this.now.clear();
   }
 
-  /** A row's state: folded when the modder folded it; else while a filter or search is on, `fallback`; else as left, or `fallback`. */
+  /** A row's state: under a filter or search, as set since it came on, else `fallback`; without one, as left, else `fallback`. */
   state(row: T, fallback: vscode.TreeItemCollapsibleState): vscode.TreeItemCollapsibleState {
     const k = this.key(row);
+    const C = vscode.TreeItemCollapsibleState;
+    if (this.querying()) {
+      const since = k === undefined ? undefined : this.now.get(k);
+      return since === undefined ? fallback : since ? C.Expanded : C.Collapsed;
+    }
+    this.now.clear();
     const was = k === undefined ? undefined : this.open.get(k);
-    if (was === false) return vscode.TreeItemCollapsibleState.Collapsed;
-    if (this.querying() || was === undefined) return fallback;
-    return vscode.TreeItemCollapsibleState.Expanded;
+    return was === undefined ? fallback : was ? C.Expanded : C.Collapsed;
   }
 }

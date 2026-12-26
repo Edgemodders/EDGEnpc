@@ -18,7 +18,7 @@ Part A of every stage is `node scripts/character-check.mjs` in `extensions/edgen
 
 | Test | Kind | Phase | Last run | Result |
 |---|---|---|---|---|
-| [NP1: The four views, Search and Filter](#np1-the-four-views-search-and-filter) | In VS Code, by EDGEweb's script or the owner | EDGEnpc | not run | **Not run** (10 steps) |
+| [NP1: The four views, Search and Filter](#np1-the-four-views-search-and-filter) | In VS Code, by EDGEweb's script or the owner | EDGEnpc | not run | **Not run** (11 steps) |
 | [CDd: Into the game as an NPC](#cdd-into-the-game-as-an-npc) | Offline by Claude (a scratch Desk, Library and projects, the MCP server, REDbridge reads); VS Code steps by script or the owner; the game by the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (78 checks, 146 with the game's files, with the face bake since run 2). Part B **partly run** (EDGEweb by script on `2806d46`: all 6 as expected; its findings fixed, step 7, the Project view's Characters, added for the next run). Part C **pass** (2026-12-25, EF16: steps 3 and 4 after two fixes found in the sitting, the face's visual controller and the scanner's name) |
 | [CDc: The Wardrobe](#cdc-the-wardrobe) | Offline by Claude (a scratch Desk, a wardrobe made in the script, the MCP server, REDbridge reads); VS Code steps by script or the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (65 checks, 111 with the game's files; 146 on `character` now). Part B **as expected** (EDGEweb by script on `2806d46`: all 8; its findings fixed); step 2's Look the owner's |
 | [CDb: Body and Face](#cdb-body-and-face) | Offline by Claude (a scratch Desk, a creator made in the script, the MCP server, REDbridge reads); VS Code steps by script or the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (52 checks, 85 with the game's files; 146 on `character` now). Part B **as expected** (EDGEweb by script on `2806d46`: all 10; its findings fixed); step 1's Look the owner's |
@@ -30,7 +30,8 @@ EDGEnpc's own side bar, built 2026-12-25 when it became a tool of its own: **Des
 Assets** (the game's character creator presets and clothes), each with **Filter** (names and paths, in place; its funnel
 filled while on) and Game Assets with **Search** too (the clothes by loose words). The EDGE tools' rules (EDGEweb's
 CLAUDE.md, Search and Filter): one Clear in the filter's place; the header says what is on; an empty list says which of
-the two emptied it; a row folded by hand stays folded while a filter is on (the owner, 2026-12-25).
+the two emptied it; a row folded while filtering stays folded when the filter's words change or it is cleared, until a new
+filter finds something inside it (the owner's rule for every tool, 2026-12-25).
 
 **Before:** the EDGEnpc checkout in VS Code, `npm install` and `npm run build`, **Run and Debug**, **Run EDGEnpc (scratch
 Desk)**, F5; REDcode installed with its game path; a scratch REDcode project open; no game. Two characters on the Desk
@@ -48,6 +49,7 @@ Desk)**, F5; REDcode installed with its game path; a scratch REDcode project ope
 | 8 | Game Assets: **Character creator presets**, **Female** (the first time: Read the game's character creator); click a preset and give a name | The game's presets listed; a new character on the Desk from that preset, its Character tab open |
 | 9 | Game Assets: **Search...**, type `leather jacket` | Only Clothes, with the slots that hold a match open, the jackets listed; the header says Search: "leather jacket" |
 | 10 | Game Assets: **Filter...** with the search on, type `aviator`; then **Clear the Filter**, then **Clear the Search** | The search's hits narrowed to aviator jackets; clearing one keeps the other; then the whole tree |
+| 11 | Game Assets: open **Clothes**, fold **Outer Torso**. **Filter...** `jacket`; fold **Outer Torso** again if it opened, then change the filter to `leather`; then **Clear the Filter**; then **Filter...** `bomber` (a new filter); then **Clear the Filter** | Folded under `leather` (a fold made while filtering stays when the words change); folded after Clear; open under the new filter `bomber`, which finds jackets in it; folded again after its Clear (the owner's rule for every tool, 2026-12-25) |
 
 | Run | Date | Build | Result |
 |---|---|---|---|
