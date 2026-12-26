@@ -50,6 +50,22 @@ character work; they divide this way:
 
 The order and each stage's steps and test are proposals until a stage starts, at the owner's word.
 
+## Seeing a design while it is made, and EDGEnpc in the game (the owner, 2026-12-26)
+
+Today a design is seen whole only after Add to Project as an NPC and a deployed mod (EF16): the doll and See in Game show
+the plain body, since REDcode's view plays animations on the base body only (REDcode #60 asks for more). The owner asked
+for three things:
+
+| Proposed stage | What | Notes |
+|---|---|---|
+| **N0 Live check** (first) | REDnode reads the game's own function list (`gameapi_lookup`): the character customization system the mirror and the ripperdoc use (`gameuiICharacterCustomizationSystem`, one creator option at a time), whether it works outside the mirror's menu, on V only or on a stand-in from V's template, and the camera calls for a close-up | Needs the game running with REDnode. Decides how live editing works |
+| **ND The design in the game** | See in Game shows the design itself: live on V through the game's customization calls when N0 says they work (V's own look kept and put back afterwards, crash or not; clothes by REDnode's equip), and the built NPC in the Shadow Box for the exact result, its face baked (a preview project, swapped in with REDnode, as EDGEfab's props' previews) | The face bake takes minutes the first time: quick looks can leave it out and say so |
+| **NE The EDGEnpc app in the game** | A REDnode app, "EDGEnpc", in an app pack shipped with the extension (as EDGEfx's `rednode/` and the Shadow Box): the go-between from the editor to the running game (ND's calls), and a designer of its own in the game, on V's puppet and inventory: the creator's controls and the wardrobe in a window over the game, a design saved to the same Desk the editor uses | Built with the `rednode` package (game, ui, api); permissions named in its `rednode-app.json` |
+| **Camera to the feature** (in ND, NE and the doll) | Editing a feature brings the view to it: the face for eyes, nose, mouth, jaw and ears, the head for hair, the hands for nails, the feet for shoes, the whole body for the body | In the game: REDnode's camera, or the Shadow Box's view (`shadow_box__look`). In the editor: REDcode's view needs a camera call, part of REDcode #60's ask (`camera`) |
+
+Proposed order: N0, then ND, then NE (which uses ND's calls), before NA, NC and NB. Each stage's steps and test are
+written when it starts, at the owner's word.
+
 ## Open with the owner
 - REDcode #60, the character stage in REDcode's 3D view (filed by this session as EDGEfab's): the doll moves onto it
   when REDcode builds it. The request moves to EDGEnpc's name.
