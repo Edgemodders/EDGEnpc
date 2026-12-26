@@ -29,7 +29,7 @@ Part A of every stage is `node scripts/character-check.mjs` in `extensions/edgen
 EDGEnpc's own side bar, built 2026-12-25 when it became a tool of its own: **Desk**, **Project**, **Library** and **Game
 Assets** (the game's character creator presets and clothes), each with **Filter** (names and paths, in place; its funnel
 filled while on) and Game Assets with **Search** too (the clothes by loose words). The EDGE tools' rules (EDGEweb's
-CLAUDE.md, Search and Filter): one Clear in the filter's place; the header says what is on; an empty list says which of
+CLAUDE.md, Search and Filter): one Clear in the filter's place; the full state on a line above the rows and a short word in the header (2026-12-26); an empty list says which of
 the two emptied it; a row folded while filtering stays folded when the filter's words change or it is cleared, until a new
 filter finds something inside it (the owner's rule for every tool, 2026-12-25).
 
@@ -40,14 +40,14 @@ Desk)**, F5; REDcode installed with its game path; a scratch REDcode project ope
 | # | Do | Should see |
 |---|---|---|
 | 1 | Open EDGEnpc's side bar (the person in brackets) | Four views: Desk, Project, Library, Game Assets |
-| 2 | Desk: **Filter...**, type `owl` | Only Night owl; the header says Filter: owl (1 of 2); the funnel is filled; one Clear button beside it |
+| 2 | Desk: **Filter...**, type `owl` | Only Night owl; above the rows "Filter: owl (1 of 2)", in the header "Filtered"; the funnel is filled; one Clear button beside it |
 | 3 | Desk: fold Night owl if it is open, then **Filter...** again and type `night` | Night owl stays folded |
 | 4 | Desk: **Clear the Filter** | Both characters; the funnel is plain again |
 | 5 | Desk: **Filter...**, type `zzz` | "Nothing passes the filter"; Clear the Filter brings both back |
 | 6 | Project: look, then click Ripperdoc | Ripperdoc, its record `Character.<mod>_ripperdoc` beside it; the click shows its `.ent` in REDcode's Project view |
 | 7 | Library: **Set Up the Library...** to a scratch folder, then Add to Library on Night owl | Night owl in the Library view, in the folder picked, with its version |
 | 8 | Game Assets: **Character creator presets**, **Female** (the first time: Read the game's character creator); click a preset and give a name | The game's presets listed; a new character on the Desk from that preset, its Character tab open |
-| 9 | Game Assets: **Search...**, type `leather jacket` | Only Clothes, with the slots that hold a match open, the jackets listed; the header says Search: "leather jacket" |
+| 9 | Game Assets: **Search...**, type `leather jacket` | Only Clothes, with the slots that hold a match open, the jackets listed; above the rows Search: "leather jacket", in the header "Searched" |
 | 10 | Game Assets: **Filter...** with the search on, type `aviator`; then **Clear the Filter**, then **Clear the Search** | The search's hits narrowed to aviator jackets; clearing one keeps the other; then the whole tree |
 | 11 | Game Assets: open **Clothes**, fold **Outer Torso**. **Filter...** `jacket`; fold **Outer Torso** again if it opened, then change the filter to `leather`; then **Clear the Filter**; then **Filter...** `bomber` (a new filter); then **Clear the Filter** | Folded under `leather` (a fold made while filtering stays when the words change); folded after Clear; open under the new filter `bomber`, which finds jackets in it; folded again after its Clear (the owner's rule for every tool, 2026-12-25) |
 
@@ -133,7 +133,7 @@ The Character Designer's third stage, first part, built 2026-12-21 on the branch
 |---|---|---|
 | 1 | Open the character | The first time on this PC, after the creator, "Reading the game's clothes and their icons..." with a progress box (about 10 s), then **Wardrobe** lists Head, Face, Outer Torso, Inner Torso, Legs, Feet, Outfit, Underwear Top, Underwear Bottom, each "Nothing" |
 | 2 | Click **Legs** | Legs is outlined and opens a grid of items (60 of about 312), each with its name; icons appear over a few seconds. **Look:** are they the game's own inventory pictures of each item? |
-| 3 | Type "rocker" in its search box | The grid narrows to the items with those words (Comfy rocker aramid-weave slim-fits among them) |
+| 3 | Type "rocker" in its Filter box (it said Search before 2026-12-26) | The grid narrows to the items with those words (Comfy rocker aramid-weave slim-fits among them) |
 | 4 | Click **Comfy rocker aramid-weave slim-fits** | Legs shows it with its icon and **Off**; the status says "Comfy rocker aramid-weave slim-fits in Legs."; the Desk's line says "Wears 1 item" |
 | 5 | **Show Doll**, then click **Outer Torso** | The doll beside plays the jacket check clip; Outer Torso opens its grid (about 649 items); **Show More** adds 60 more |
 | 6 | Pick a jacket, then **Male** | The man's icons replace the woman's in the open grid and in the slots; the clothes stay on |
@@ -141,7 +141,7 @@ The Character Designer's third stage, first part, built 2026-12-21 on the branch
 | 8 | Developer: **Reload Window** | The tab comes back with the jacket on, its icon shown |
 | 9 | **Show Doll** (it opens in the group beside), then open **Outer Torso** and pick another jacket (added 2026-12-26) | The doll plays the jacket check clip in its own group; its tab doesn't move to the Character tab's group |
 | 10 | **Outer Torso**'s list: scroll down a few rows, then pick a jacket | The items scroll in a box about 420 px tall, the rest of the tab stays in place; after the pick the list is where it was scrolled to |
-| 11 | Type `bomber` in the slot's search box, then press the **x** at its right | Only bombers, then the x clears the words and the whole slot is back, the x gone |
+| 11 | Type `bomber` in the slot's Filter box, then press the **x** at its right | Only bombers, then the x clears the words and the whole slot is back, the x gone |
 
 | Run | Date | Build | Result |
 |---|---|---|---|

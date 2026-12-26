@@ -100,11 +100,13 @@ export class ViewQuery {
       ...(this.filter ? [`Filter: ${this.filter.pattern}`] : []),
     ];
     const text = parts.length ? `${parts.join(" · ")}${shown !== undefined && total ? ` (${shown} of ${total})` : ""}` : undefined;
-    this.tree.description = text;
-    // The whole state on a line above the rows as well: beside the title it is cut short while the pointer is over the
-    // view and the buttons take the header (EDGEweb's run of 2026-12-21). Not with nothing listed, where a message would
-    // hide the view's welcome buttons; the description stays then.
-    this.tree.message = text && total !== 0 ? text : undefined;
+    // The owner's rule for every tool (2026-12-26): the full state, both at once, on a line above the rows (it wraps in
+    // a narrow side bar); a short word in the header too. With nothing listed a message would hide the view's welcome
+    // buttons, so the header carries the full state then.
+    const word = [this.search ? "searched" : "", this.filter ? "filtered" : ""].filter(Boolean).join(", ");
+    const above = !!text && total !== 0;
+    this.tree.message = above ? text : undefined;
+    this.tree.description = text ? (above ? word.replace(/^./, (c) => c.toUpperCase()) : text) : undefined;
   }
 
   /** What an empty list says, short so a side bar's width holds it: which of the two emptied it (`hits`: the rows before the filter). */

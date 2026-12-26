@@ -808,14 +808,15 @@ class CharacterTab {
       const picker = el("div", "picker");
       const search = el("input");
       search.id = "itemsearch";
-      search.placeholder = "Search " + s.label + " by name or words";
-      search.setAttribute("aria-label", "Search " + s.label);
+      // On a tool's page a box that narrows rows is a Filter (the owner's rule for every tool, 2026-12-26).
+      search.placeholder = "Filter " + s.label + " by name or words";
+      search.setAttribute("aria-label", "Filter " + s.label);
       search.value = open.query;
-      // The box's x clears the words, as a search box's does.
+      // The box's x clears the words.
       const clear = el("button", "clear", "\\u00d7");
       clear.type = "button";
-      clear.title = "Clear the search";
-      clear.setAttribute("aria-label", "Clear the search");
+      clear.title = "Clear the filter";
+      clear.setAttribute("aria-label", "Clear the filter");
       clear.hidden = !search.value;
       clear.onclick = () => {
         clearTimeout(searchTimer);
