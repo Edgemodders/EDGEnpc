@@ -18,11 +18,37 @@ Part A of every stage is `node scripts/character-check.mjs` in `extensions/edgen
 
 | Test | Kind | Phase | Last run | Result |
 |---|---|---|---|---|
+| [Connect an Assistant](#connect-an-assistant) | Offline (unit tests, a scratch home and stand-in commands); in VS Code by the owner | EDGEnpc | 2026-12-26 | Part A **pass** (4 tests). Part B **not run** (3 steps, the owner's: they write the real settings) |
 | [Views: The four views, Search and Filter](#views-the-four-views-search-and-filter) | In VS Code, by EDGEweb's script or the owner | EDGEnpc | not run | **Not run** (11 steps) |
 | [CDd: Into the game as an NPC](#cdd-into-the-game-as-an-npc) | Offline by Claude (a scratch Desk, Library and projects, the MCP server, REDbridge reads); VS Code steps by script or the owner; the game by the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (78 checks, 146 with the game's files, with the face bake since run 2). Part B **partly run** (EDGEweb by script on `2806d46`: all 6 as expected; its findings fixed, step 7, the Project view's Characters, added for the next run). Part C **pass** (2026-12-25, EF16: steps 3 and 4 after two fixes found in the sitting, the face's visual controller and the scanner's name) |
 | [CDc: The Wardrobe](#cdc-the-wardrobe) | Offline by Claude (a scratch Desk, a wardrobe made in the script, the MCP server, REDbridge reads); VS Code steps by script or the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (65 checks, 111 with the game's files; 146 on `character` now). Part B **pass** (EDGEweb by script on `2806d46`: all 8; step 2's Look passed by the owner 2026-12-26, NP1). Steps 9 to 11 (the owner's UI findings, fixed) for the next run |
 | [CDb: Body and Face](#cdb-body-and-face) | Offline by Claude (a scratch Desk, a creator made in the script, the MCP server, REDbridge reads); VS Code steps by script or the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (52 checks, 85 with the game's files; 146 on `character` now). Part B **pass** (EDGEweb by script on `2806d46`: all 10; step 1's Look passed by the owner 2026-12-26, NP1) |
 | [CDa: The doll](#cda-the-doll) | Offline by Claude (a scratch Desk, the MCP server, REDbridge reads); VS Code steps by script or the owner; the game by the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (33 checks, 44 with the game's files; 146 on `character` now). Part B **pass** (EDGEweb by script on `2806d46`: all 8; steps 2 and 3's Looks passed by the owner 2026-12-26, NP1). Part C **pass** (2026-12-25, EF16, all 3) |
+
+## Connect an Assistant
+
+EDGEfx's pattern for every EDGE tool (the owner's yes, 2026-12-26; EDGEfx main `6c70e5e`), copied as `src/connect.ts`
+with SERVER `edgenpc`: **Connect an Assistant (MCP)...** lists a Connect row for each assistant found on the PC
+(Claude Code, Codex), each with its state ("connected", "connected in this folder only", "connected by the EDGE plugin",
+"connected twice", "its command is not on the PATH"), a Copy row for each, then Copy a JSON entry and Reveal the server
+file. Beside a plugin that carries the server it adds nothing; connected twice, it offers the remove lines to copy, one
+to a line (never joined with `&&`, which Windows PowerShell 5.1 refuses), and removes nothing itself.
+
+**Part A, offline:** `npm test` in `extensions/edgenpc` (`node --test test/connect.test.ts`): a scratch home folder
+and stand-in commands, never the real settings or the real `claude` and `codex`.
+
+**Part B, in VS Code (the owner: these write the real settings).** **Before:** the EDGEnpc checkout, `npm run build`, F5
+with **Run EDGEnpc** (not the scratch one, so the server is the real path).
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | The Desk's "..." menu, **Connect an Assistant (MCP)...** | A Connect row for each assistant on this PC (Claude Code, and Codex if installed), each with its state; a Copy row for each; Copy a JSON entry and Reveal the server file last |
+| 2 | **Connect Claude Code** | "EDGEnpc is connected to Claude Code. Start a new Claude Code session ..."; the list again shows it "connected" |
+| 3 | In a new Claude Code session, ask it to list your characters | It answers through `npc_list` |
+
+| Run | Date | Build | Result |
+|---|---|---|---|
+| 1 | 2026-12-26 | EDGEnpc main | Part A **pass**, 4 tests (the copy's remove lines on two lines, checked). Part B not run |
 
 ## Views: The four views, Search and Filter
 
