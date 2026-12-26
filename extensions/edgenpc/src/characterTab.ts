@@ -164,6 +164,17 @@ function nearlySame(a: string, b: string): boolean {
   return prev[y.length] <= 2;
 }
 
+const GroupFocus = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth"].map((n) => `workbench.action.focus${n}EditorGroup`);
+
+/** Makes the editor group holding a REDcode tab of this .anims the active one; false when no tab of it is open. */
+async function focusGroupOf(anims: string): Promise<boolean> {
+  const column = animsTabs(anims)[0]?.group.viewColumn;
+  const command = column ? GroupFocus[column - 1] : undefined;
+  if (!command) return false;
+  await vscode.commands.executeCommand(command);
+  return true;
+}
+
 /** The tabs REDcode opened for one .anims (its editor names them by the file). */
 function animsTabs(anims: string): vscode.Tab[] {
   const name = path.win32.basename(anims).toLowerCase();
@@ -329,6 +340,9 @@ class CharacterTab {
     if (!item || !s || !this.dollAnims || !animsTabs(this.dollAnims).length) return;
     const api = await redcodeAnimations();
     const doll = Doll[item.record.gender];
+    // REDcode plays it in the active group: make that the doll's own group first, or the doll's tab moves over to this
+    // tab's group (the owner, 2026-12-26: a wardrobe click brought the doll back to the main group).
+    await focusGroupOf(doll.anims);
     await api?.openAnimation?.(doll.anims, s.clip ?? doll.idle).catch(() => undefined);
     this.panel.reveal(this.panel.viewColumn, true);
   }
@@ -475,6 +489,7 @@ class CharacterTab {
     const api = await redcodeAnimations();
     if (typeof api?.openAnimation !== "function") return;
     this.dollAnims = doll.anims;
+    await focusGroupOf(doll.anims);
     await api.openAnimation(doll.anims, doll.idle).catch(() => undefined);
     this.panel.reveal(this.panel.viewColumn, true);
     this.post();
@@ -501,8 +516,9 @@ class CharacterTab {
     this.busy = "Opening the doll in REDcode's 3D view...";
     this.post();
     const here = this.panel.viewColumn ?? vscode.ViewColumn.One;
-    // REDcode opens it in the active group: make that the group beside, made if there is none.
-    await vscode.commands.executeCommand(here === vscode.ViewColumn.One ? "workbench.action.focusSecondEditorGroup" : "workbench.action.focusFirstEditorGroup");
+    // REDcode opens it in the active group: the doll's own group when it is open already, else the group beside, made
+    // if there is none.
+    if (!(await focusGroupOf(doll.anims))) await vscode.commands.executeCommand(here === vscode.ViewColumn.One ? "workbench.action.focusSecondEditorGroup" : "workbench.action.focusFirstEditorGroup");
     await api.openAnimation(doll.anims, doll.idle);
     this.dollAnims = doll.anims;
     this.hooks.log(`Doll of ${item.title}: ${doll.anims}, ${doll.idle}`);
@@ -569,8 +585,13 @@ class CharacterTab {
   .slot .what span { display: block; color: var(--muted); font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .slot .off { padding: 2px 8px; }
   .picker { margin: 4px 0 12px; padding: 8px; border: 1px solid var(--line); border-radius: 2px; }
-  .picker input { width: 100%; font: inherit; padding: 4px 6px; margin-bottom: 8px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--line)); border-radius: 2px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+  .searchbox { position: relative; margin-bottom: 8px; }
+  .picker input { width: 100%; font: inherit; padding: 4px 28px 4px 6px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--line)); border-radius: 2px; }
+  .searchbox .clear { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; line-height: 22px; text-align: center; color: var(--muted); background: transparent; border: 0; border-radius: 2px; font-size: 1.1em; cursor: pointer; }
+  .searchbox .clear:hover, .searchbox .clear:focus-visible { color: var(--vscode-foreground); background: rgba(128,128,128,.18); }
+  .searchbox .clear[hidden] { display: none; }
+  /* A slot's items scroll in a box of their own, so a slot of hundreds doesn't push everything else away. */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
   .tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; color: var(--vscode-foreground); background: transparent; border: 1px solid var(--line); font-size: .85em; }
   .tile .pic { width: 64px; height: 64px; }
   .tile span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; }
@@ -747,6 +768,8 @@ class CharacterTab {
     vscode.postMessage({ type: "items", slot: open.slot, query: open.query, offset });
   }
   let searchTimer;
+  // Where the open slot's list was scrolled to, kept across redraws.
+  let gridScroll = { slot: "", top: 0 };
   function renderWardrobe(busy) {
     const box = $("wardrobe");
     const w = state.wardrobe;
@@ -788,11 +811,29 @@ class CharacterTab {
       search.placeholder = "Search " + s.label + " by name or words";
       search.setAttribute("aria-label", "Search " + s.label);
       search.value = open.query;
-      search.oninput = () => {
+      // The box's x clears the words, as a search box's does.
+      const clear = el("button", "clear", "\\u00d7");
+      clear.type = "button";
+      clear.title = "Clear the search";
+      clear.setAttribute("aria-label", "Clear the search");
+      clear.hidden = !search.value;
+      clear.onclick = () => {
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => { open.query = search.value; open.items = []; askItems(0); }, 250);
+        search.value = "";
+        clear.hidden = true;
+        gridScroll = { slot: s.id, top: 0 };
+        open.query = ""; open.items = []; askItems(0);
+        search.focus();
       };
+      search.oninput = () => {
+        clear.hidden = !search.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => { gridScroll = { slot: s.id, top: 0 }; open.query = search.value; open.items = []; askItems(0); }, 250);
+      };
+      const searchbox = el("div", "searchbox");
+      searchbox.append(search, clear);
       const grid = el("div", "grid");
+      grid.onscroll = () => { gridScroll = { slot: s.id, top: grid.scrollTop }; };
       for (const it of open.items) {
         const tile = el("button", "tile");
         tile.title = it.name + " (" + it.id + ")";
@@ -809,8 +850,10 @@ class CharacterTab {
         next.onclick = () => askItems(open.items.length);
         more.append(next);
       }
-      picker.append(search, grid, more);
+      picker.append(searchbox, grid, more);
       box.append(picker);
+      // The tab is drawn again on every change (an item put on, icons arriving): keep where the list was scrolled to.
+      if (gridScroll.slot === s.id) grid.scrollTop = gridScroll.top;
       if (focused) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
     }
   }
