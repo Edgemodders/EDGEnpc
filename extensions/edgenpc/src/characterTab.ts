@@ -10,11 +10,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type { BridgeCall } from "@edgemodders/edgemat-core";
 import {
-  chooseIn, choicesOf, controlStates, dollInBox, findControl, genderWord, keptCreator, randomChoices, readCharacter, readCreator, readPreset, setChoices, setGender, CreatorGroups, Doll,
+  chooseIn, choicesOf, controlStates, findControl, genderWord, keptCreator, randomChoices, readCharacter, readCreator, readPreset, setChoices, setGender, CreatorGroups, Doll,
   clothesOf, dressIn, dressedWords, findItem, findSlot, iconFile, itemIcon, keptWardrobe, readWardrobe, setClothes, slotItems, wornOf,
-  type CharacterGender, type CharacterItem, type Creator, type WardrobeItem,
+  boxViewWords, designKey, packNpcPreview, viewOfClothes, viewOfControl, BoxViews,
+  type BoxView, type CharacterGender, type CharacterItem, type Creator, type WardrobeItem,
 } from "./core";
-import { gameIsThere, NoGame, showInShadowBox } from "./shadowBox/shadowBox";
+import { gameIsThere, NoGame, shadowBoxState } from "./shadowBox/shadowBox";
+import { isInBox, lookInBox, showNpcInBox } from "./shadowBox/npcBox";
 
 declare const __VERSION__: string;
 
@@ -82,6 +84,8 @@ interface PageState {
   creator?: { groups: { name: string; controls: PageControl[] }[]; presets: string[]; changed: number; kept: number };
   /** The base slots and what each wears; absent until the game's clothes have been read on this PC. */
   wardrobe?: { slots: { id: string; label: string; item?: PageItem; missing?: string }[] };
+  /** There once this tab has shown them in the game: whether the design changed since. */
+  inGame?: { stale: boolean };
   busy?: string;
   note?: string;
   error?: string;
@@ -92,6 +96,7 @@ type FromPage =
   | { type: "gender"; gender: CharacterGender }
   | { type: "show" }
   | { type: "box" }
+  | { type: "look"; view: BoxView }
   | { type: "read" }
   | { type: "choose"; slot: string; option?: string; value: number }
   | { type: "preset"; name: string }
@@ -184,6 +189,9 @@ function animsTabs(anims: string): vscode.Tab[] {
   });
 }
 
+/** What a character looks like, in one string: the same again needs no new look in the game. */
+const designOf = (item: CharacterItem) => designKey(item, __VERSION__);
+
 class CharacterTab {
   private readonly panel: vscode.WebviewPanel;
   private readonly watcher: vscode.FileSystemWatcher;
@@ -193,6 +201,8 @@ class CharacterTab {
   /** The .anims this tab opened in REDcode, so a gender switch can close it. */
   private dollAnims?: string;
   private disposed = false;
+  /** The NPC this tab put in the Shadow Box: the design shown, and the view last asked for. */
+  private boxed?: { design: string; view?: BoxView };
 
   constructor(readonly folder: string, private readonly hooks: CharacterTabHooks, restored?: vscode.WebviewPanel) {
     // The clothes' icons, cut from the game's atlases into EDGEnpc's folder (wardrobe.ts's iconFile).
@@ -249,6 +259,7 @@ class CharacterTab {
       shown: !!this.dollAnims && animsTabs(this.dollAnims).length > 0,
       creator: this.creatorState(item),
       wardrobe: this.wardrobeState(item),
+      ...(this.boxed ? { inGame: { stale: this.boxed.design !== designOf(item) } } : {}),
       busy: this.busy,
       note: this.note,
       error: this.error,
@@ -330,7 +341,10 @@ class CharacterTab {
     void this.panel.webview.postMessage({ type: "items", slot: m.slot, query: m.query, offset: m.offset, total: all.length, items: page });
     const uncut = shown.filter((_, k) => !page[k].icon);
     if (uncut.length) void this.cutIcons(uncut, gender);
-    if (m.offset === 0 && !m.query) void this.playSlotClip(m.slot);
+    if (m.offset === 0 && !m.query) {
+      void this.playSlotClip(m.slot);
+      void this.follow(viewOfClothes(m.slot));
+    }
   }
 
   /** The doll beside plays a slot's check clip, as the game's inventory does, when the doll is open and the slot has one. */
@@ -368,7 +382,10 @@ class CharacterTab {
     this.hooks.changed();
     if (m.type === "wear") {
       const worn = findItem(w, m.item);
-      if (worn) void this.playSlotClip(worn.slot);
+      if (worn) {
+        void this.playSlotClip(worn.slot);
+        void this.follow(viewOfClothes(worn.slot));
+      }
     }
   }
 
@@ -416,6 +433,7 @@ class CharacterTab {
       if (m.type === "gender") await this.switchGender(m.gender);
       else if (m.type === "show") await this.showDoll();
       else if (m.type === "box") await this.seeInGame();
+      else if (m.type === "look") await this.lookAt(m.view);
       else if (m.type === "read") {
         const item = this.item();
         if (item) await this.readCreator(item);
@@ -464,6 +482,7 @@ class CharacterTab {
     this.hooks.log(`${item.title}: ${did}`);
     this.note = `${did}.`;
     this.hooks.changed();
+    if (m.type === "choose") void this.follow(viewOfControl(m.slot));
   }
 
   private async switchGender(gender: CharacterGender): Promise<void> {
@@ -526,17 +545,59 @@ class CharacterTab {
     this.panel.reveal(here, true);
   }
 
-  /** The doll in the Shadow Box, drawn by the game: the plain body at rest (playing the idle there is a REDnode request). */
+  /**
+   * The design as an NPC in the Shadow Box, drawn by the game (NDa): built and packed into EDGEnpc's own preview project,
+   * then swapped in. The game is asked first, so nobody waits for a face bake to hear that it isn't running.
+   */
   private async seeInGame(): Promise<void> {
     const item = this.item();
     if (!item) return;
     if (!gameIsThere()) throw new Error(NoGame);
-    this.busy = "Showing the doll in the Shadow Box...";
+    this.busy = "Asking the game for the Shadow Box...";
     this.post();
-    const r = await showInShadowBox("EDGEnpc", dollInBox(item), { title: `${item.title}, the doll` });
+    const box = await shadowBoxState("EDGEnpc");
+    if (!box.ok) throw new Error(box.say);
+    this.busy = "Building the design as an NPC (a new face takes up to a minute, new clothes a few seconds)...";
+    this.post();
+    const design = designOf(item);
+    const preview = await this.hooks.withBridge(`EDGEnpc: ${item.title} for the game`, (call, step) => packNpcPreview({ folder: this.folder, call, version: __VERSION__, log: step }));
+    this.busy = "Showing them in the Shadow Box...";
+    this.post();
+    const r = await showNpcInBox(preview);
     if (!r.ok) throw new Error(r.say);
-    this.hooks.log(`Shadow Box: ${item.title}'s doll (${Doll[item.record.gender].meshes.join(", ")})`);
-    this.note = "In the Shadow Box at rest, without the idle (the game plays it once a character stands there, a later stage). Press F10 in the game to turn it.";
+    const there = isInBox(box.result, item.asset.id);
+    this.boxed = { design, view: there ? this.boxed?.view : "whole" };
+    this.hooks.log(`Shadow Box: ${item.title}, ${preview.entity}${preview.kept ? " (kept)" : ""}`);
+    this.note = [`${item.title} is in the Shadow Box, as the game draws them. Change a feature and the view goes to it; See in Game again shows the change.`, ...preview.notes].join(" ");
+  }
+
+  /** The box's view to a part of the body, from the page's own buttons: says so when it can't. */
+  private async lookAt(view: BoxView): Promise<void> {
+    const item = this.item();
+    if (!item || !this.boxed) return;
+    const box = await shadowBoxState("EDGEnpc");
+    if (!box.ok) throw new Error(box.say);
+    if (!isInBox(box.result, item.asset.id)) {
+      this.boxed = undefined;
+      throw new Error(`${item.title} isn't in the Shadow Box any more: See in Game shows them again.`);
+    }
+    const r = await lookInBox(view, item.record.gender);
+    if (!r.ok) throw new Error(r.say);
+    this.boxed.view = view;
+  }
+
+  /**
+   * NDc: the box's view follows what is being changed, quietly, and only while this tab's NPC is in the box. The same
+   * view again leaves it alone, so stepping through noses doesn't undo the player's own zoom.
+   */
+  private async follow(view: BoxView): Promise<void> {
+    if (!this.boxed || this.boxed.view === view) return;
+    try {
+      await this.lookAt(view);
+    } catch (e) {
+      this.hooks.log(`Shadow Box view: ${e instanceof Error ? e.message : String(e)}`);
+      this.post();
+    }
   }
 
   private html(): string {
@@ -625,7 +686,7 @@ class CharacterTab {
   </div>
   <span class="spacer"></span>
   <button id="show" class="main" title="Opens the doll in REDcode's 3D view beside this tab, playing the idle the game's inventory plays. Drag to turn it, scroll to zoom.">Show Doll</button>
-  <button id="box" class="secondary" title="Shows the doll in the Shadow Box, drawn by the game itself. Needs the game running with REDnode and the Shadow Box installed.">See in Game</button>
+  <button id="box" class="secondary" title="Builds your design as an NPC, face, hair and clothes, and shows them in the Shadow Box, drawn by the game itself. Needs the game running with REDnode, a save loaded and the Shadow Box installed.">See in Game</button>
 </header>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="layout">
@@ -637,7 +698,12 @@ class CharacterTab {
     <h2>The Doll</h2>
     <div class="body" id="body"></div>
     <div class="plays" id="plays"></div>
-    <p class="later">The doll stands plain for now: your Body and Face choices and the clothes are kept with the character, and seeing them on it comes next. Picking a slot plays its check clip on the doll, as the game's inventory does.</p>
+    <p class="later">The doll stands plain: <b>See in Game</b> shows your whole design, face, hair and clothes, while the game runs. Picking a slot plays its check clip on the doll, as the game's inventory does.</p>
+    <div id="ingame" hidden>
+      <div class="group">In the game</div>
+      <p class="later" id="stale"></p>
+      <div class="tools" role="group" aria-label="The view in the Shadow Box">${BoxViews.map((v) => `<button class="secondary view" data-view="${v}" title="Moves the Shadow Box's view here">${boxViewWords[v]}</button>`).join("")}</div>
+    </div>
     <details class="raw"><summary>Game files</summary><div id="raw"></div></details>
   </section>
   <section>
@@ -667,6 +733,9 @@ class CharacterTab {
     for (const id of ["female", "male", "show", "box"]) $(id).disabled = busy;
     $("body").textContent = state.doll.body;
     $("plays").textContent = "Plays the game's inventory idle, " + state.doll.seconds.toFixed(1) + " seconds, looping." + (state.shown ? " Open beside this tab." : "");
+    $("ingame").hidden = !state.inGame;
+    $("stale").textContent = state.inGame && state.inGame.stale ? "The Shadow Box shows the design before your last change: See in Game shows the new one." : "The view follows what you change. Or pick one:";
+    for (const b of document.querySelectorAll("button.view")) b.disabled = busy;
     $("raw").textContent = "";
     const raw = el("div");
     raw.append(el("code", "", state.doll.anims), document.createTextNode(", clip "), el("code", "", state.doll.clip));
@@ -753,6 +822,7 @@ class CharacterTab {
   $("male").onclick = () => vscode.postMessage({ type: "gender", gender: "male" });
   $("show").onclick = () => vscode.postMessage({ type: "show" });
   $("box").onclick = () => vscode.postMessage({ type: "box" });
+  for (const b of document.querySelectorAll("button.view")) b.onclick = () => vscode.postMessage({ type: "look", view: b.dataset.view });
   // ---- the Wardrobe: the slots, and one slot's items open below it ----
   // The slot open, its search words, the items the extension sent, and icons as they are cut (by item id).
   let open = { slot: undefined, query: "", items: [], total: 0 };

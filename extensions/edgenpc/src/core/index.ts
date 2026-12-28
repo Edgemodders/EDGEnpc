@@ -7,7 +7,7 @@ export { handlesOf, onDisk, projectFolders, readGameJson, toGame, GameFileError,
 export { crop, decode, encodePng, PixelsError, type Pixels } from "./common/pixels";
 
 export {
-  choicesOf, describeCharacter, dollInBox, findCharacter, genderWord, isCharacterFolder, listCharacters, newCharacter, readCharacter, setChoices, setGender,
+  choicesOf, describeCharacter, findCharacter, genderWord, isCharacterFolder, listCharacters, newCharacter, readCharacter, setChoices, setGender,
   CharacterError, CharacterGenders, CharacterSuffix, Doll,
   type CharacterAsset, type CharacterGender, type CharacterItem, type CharacterRecord, type DollBody, type NewCharacterRequest,
 } from "./character";
@@ -24,6 +24,9 @@ export {
 } from "./wardrobe";
 export { characterWardrobe, dress, dressIn, dressedWords, wornOf, type DressPick, type DressResult, type Worn } from "./dress";
 export { addCharacterToProject, npcNames, npcParts, NpcBase, NpcError, NpcFaceGraph, type NpcAddRequest, type NpcAddResult, type NpcNames, type NpcPart } from "./npc";
+export { designKey, packNpcPreview, previewDir, previewName, prunePreviews, PreviewMod, type NpcPreview } from "./boxPreview";
+export { boxLamp, BoxLamps, boxPlace, BoxViews, boxViewWords, viewOfClothes, viewOfControl, type BoxPlace, type BoxView } from "./boxViews";
+export { isInBox, lookInBox, npcKey, showNpcInBox } from "../shadowBox/npcBox";
 export { addCharacterToLibrary, type CharacterLibraryResult } from "./characterLibrary";
 export { projectCharacters, type ProjectCharacter } from "./projectCharacters";
 export { bakeGlb, composeFaceRig, facePicks, faceRigs, rigModelSpace, FaceFeatures, type BakeResult, type FaceFeature, type FacePicks } from "./faceBake";

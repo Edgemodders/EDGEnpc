@@ -11,7 +11,7 @@ own first build, 2026-12-25:** part A of all four passes, 78 checks offline and 
 0.25.0, the game closed). Parts B (VS Code) and C (the game) ran on EDGEfab's branch; part B runs again on EDGEnpc's
 build, since its commands and views are EDGEnpc's own now.
 
-Part A of every stage is `node scripts/character-check.mjs` in `extensions/edgenpc` after `node esbuild.mjs`; with
+Part A of every stage up to CDd is `node scripts/character-check.mjs` in `extensions/edgenpc` after `node esbuild.mjs`; with
 `--bridge` it also reads the game's files through REDbridge (reads only). It writes only to scratch folders.
 
 ## At a glance
@@ -19,6 +19,7 @@ Part A of every stage is `node scripts/character-check.mjs` in `extensions/edgen
 | Test | Kind | Phase | Last run | Result |
 |---|---|---|---|---|
 | [ND0: The trial on a stand-in](#nd0-the-trial-on-a-stand-in) | In the running game, by Claude, on a throwaway save | ND | 2026-12-28 | **Stopped at step 4**: the stand-in shows in the Shadow Box, but REDnode can't make it the edit's target (the game's call asks for a `PlayerPuppet`). No option was changed, on it or on V |
+| [ND: See in Game](#nd-see-in-game) | Offline by Claude (a stand-in for the game, REDbridge reads); in the running game with VS Code | ND | 2026-12-28 | Part A **pass** (25 checks, 17 of them offline). Part B **not run**: nothing of it has been seen in the game yet |
 | [N0: The live check](#n0-the-live-check) | In the running game, by Claude, reads only | N0 | 2026-12-28 | **Done**: the game's customization system answers outside the mirror's menu |
 | [Connect an Assistant](#connect-an-assistant) | Offline (unit tests, a scratch home and stand-in commands); in VS Code by the owner | EDGEnpc | 2026-12-26 | Part A **pass** (4 tests). Part B **not run** (3 steps, the owner's: they write the real settings) |
 | [Views: The four views, Search and Filter](#views-the-four-views-search-and-filter) | In VS Code, by EDGEweb's script or the owner | EDGEnpc | 2026-12-28 | **Partly run** (EDGEweb by script on `5868509`: steps 1 to 8 as expected; 9 to 11 not, fixed, to run again) |
@@ -84,6 +85,37 @@ purpose: `PlayerPuppet.OnGameAttached` tells every game system that the player a
 | Run | Result |
 |---|---|
 | 2026-12-28, by Claude | **Stopped at step 4.** Live editing on a stand-in needs a call REDnode doesn't have. What next: [the plan](plan.md) |
+
+## ND: See in Game
+
+The whole design as the game draws it, and the view brought to what is being changed ([the plan](plan.md), "ND's
+shape"). Built 2026-12-28.
+
+**Part A, offline (Claude):** `node scripts/preview-check.mjs --bridge` in `extensions/edgenpc`, after
+`node esbuild.mjs`. Without `--bridge`: the view for each control and slot, the design's key, the previews kept, and
+what the Shadow Box is asked, against a stand-in made by the script. With it: builds and packs previews from the game's
+files (reads only). The real game is never asked, running or not, so it can run beside `character-check.mjs`.
+
+**Part B, in the game.** **Before:** the game running with REDnode and the Shadow Box, a throwaway save loaded; a
+character with a hairstyle, eyes and nose changed from the defaults and a jacket, trousers and boots on. The first time,
+REDnode asks in the game to let EDGEnpc use the Shadow Box.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | In the Character tab, **See in Game** | The status says it is building, then the Shadow Box opens. **Look:** the whole design from the front, face, hair and clothes as chosen, standing in an idle, breathing and blinking |
+| 2 | In the tab, step **Nose** once | The view goes to the face. **Look:** the face fills most of the picture and is not washed out by the lamp. The tab says the box shows the design before the change |
+| 3 | Zoom with the mouse, then step **Nose** again | The view stays where the mouse put it |
+| 4 | **See in Game** again | The new nose, from the same view |
+| 5 | Change **Hairstyle**, then **Nails**, then open **Legs** and **Feet** in the Wardrobe | The view goes to the head, the hands, the legs and the feet. **Look:** each part is in the middle of the picture |
+| 6 | Put other trousers on, then **See in Game** | Quicker than step 1; the new trousers; the face the same |
+| 7 | **Whole body** under In the game | The whole body again, the lamp as bright as in step 1 |
+| 8 | **Male**, then **See in Game**, then **Face** | The man's design in the woman's place. **Look:** his face is in the middle of the picture |
+| 9 | Esc in the game, then **Face** | The tab says the character isn't in the Shadow Box any more |
+| 10 | Close the game, then **See in Game** | "Start the game with REDnode and load a save to use the Shadow Box.", at once, with nothing built |
+
+| Run | Result |
+|---|---|
+| 1, 2026-12-28, by Claude | Part A **pass**, 25 checks (17 offline). A first build 17 s, other clothes 3 s, another nose 13 s, unchanged at once. The page in headless Chrome: the views' buttons post what they should. `character-check.mjs --bridge` beside it: 148, all pass. Part B **not run** |
 
 ## Connect an Assistant
 
@@ -161,6 +193,8 @@ Read from the game for it (2026-12-21): the inventory graph `player_paperdoll.an
 | 6 | Developer: **Reload Window** | The Character tab comes back on Night market fixer, Female pressed |
 | 7 | Command palette: type "EDGEfab: Open Character" | Not listed (it needs a Desk row). "EDGEfab: New Character..." is |
 | 8 | Right-click the character on the Desk, **Delete**, confirm | The Character tab closes and the row goes |
+
+**Since ND (2026-12-28)** See in Game shows the whole design as an NPC, not the plain doll: this part C is the record of what was, and [ND](#nd-see-in-game) takes its place.
 
 **Part C, in the game (the owner).** On the Current Tests page as EF16 since 2026-12-21, after CDd's part C. **Before:** the game running with REDnode 0.102.1 or later and the Shadow Box 0.1.7 or later, a save loaded (V anywhere); the F5 window **Run EDGEnpc (scratch Desk)** from the worktree, a character on the Desk.
 

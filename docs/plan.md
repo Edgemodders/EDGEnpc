@@ -87,9 +87,22 @@ A stand-in is edited, never V. This replaces "live on V" in the table above.
 | Part | What | State |
 |---|---|---|
 | **ND0 The trial** | A stand-in in the Shadow Box, its hair and one face shape changed, then discarded | **Run 2026-12-28: stopped at the first call.** The stand-in shows, but the edit can't be started on it from REDnode ([Tests, ND0](testing.md#nd0-the-trial-on-a-stand-in)) |
-| **NDa The exact result** | See in Game shows the built NPC in the Shadow Box, its face baked, from a preview project swapped in with REDnode | Next. EF16 showed the built NPC in the game, and EDGEfab previews props this way. Does not depend on ND0 |
-| **NDb Live editing** | Each change on the Character tab shows on the stand-in at once; clothes by REDnode's equip | Waits on a way past ND0's stop, below |
-| **NDc Camera to the feature** | Editing eyes, hair, nails or shoes moves the Shadow Box's view there | With NDa. The view gets there (ND0); the lamp is too bright up close and needs turning down |
+| **NDa The exact result** | See in Game shows the built NPC in the Shadow Box, its face baked, from a preview project swapped in with REDnode | **Built 2026-12-28, not yet seen in the game** ([Tests, ND](testing.md#nd-see-in-game)). As built, below |
+| **NDb Live editing** | Each change on the Character tab shows on the stand-in at once; clothes by REDnode's equip | Waits on [REDnode #80](https://github.com/Edgemodders/REDnode/issues/80), filed 2026-12-28 at the owner's word: one call that makes a stand-in the edit's target |
+| **NDc Camera to the feature** | Editing eyes, hair, nails or shoes moves the Shadow Box's view there | **Built 2026-12-28 with NDa, its places not yet seen in the game** |
+
+**NDa and NDc as built:**
+
+| Part | As built |
+|---|---|
+| The preview | A project per character in EDGEnpc's own folder (`preview\p_<id>`), written by the same code as Add to Project as an NPC. No project of the modder's is needed or touched. The six used last are kept |
+| How long | Measured with the game's files on the dev PC: 12 to 17 s for a first build or another face. A change of clothes 3 to 4 s, since the baked face is kept. An unchanged design needs no build |
+| In the game | One archive for every preview, `edgenpc_preview.archive`, swapped in by REDnode. **It stays in the game's mod folder**, as every Shadow Box preview does |
+| What is spawned | The `.ent` itself, with no TweakXL record. **Unverified**: EF16 showed an NPC in the box by its record |
+| The view | Follows the control or wardrobe slot being changed: face, head, torso, hands, legs, feet or the whole body. The same view again is left alone, so the player's own zoom stays. Buttons on the tab pick one |
+| The lamp | 1,200 lm for the face and head, 2,000 for a part, 4,000 for the whole body. A brightness the player set stays |
+| For assistants | `npc_box`, with `view` and `look_only` |
+| Gone | The plain doll in the Shadow Box (CDa). The doll in the editor stays |
 
 **Why ND0 stopped.** `SetCustomizationOptionsResource` asks for a `PlayerPuppet`. Every third-person template of V read
 is an `NPCPuppet`, the one the mirror uses included: the game's own menu passes it in native code, which has no such
@@ -97,7 +110,7 @@ check. The only `PlayerPuppet` template read with the creator's parts is the fir
 not spawned: when a `PlayerPuppet` attaches, the game's scripts tell every game system that the player attached and set
 a quest fact, so it could change V.
 
-**Ways to NDb, for the owner to choose:**
+**Ways to NDb** (the owner chose the first, 2026-12-28):
 
 | Way | For | Against |
 |---|---|---|

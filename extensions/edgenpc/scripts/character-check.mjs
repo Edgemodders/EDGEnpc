@@ -16,6 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const withBridge = process.argv.includes("--bridge");
 const data = fs.mkdtempSync(path.join(os.tmpdir(), "edgenpc-character-check-"));
 process.env.EDGENPC_DATA = data; // never the modder's Desk
+process.env.EDGE_REDNODE_EDITOR = path.join(data, "no-game.json"); // never the player's game: to these checks none runs
 const core = require("../dist/core.js");
 
 let failed = 0;
@@ -86,9 +87,6 @@ check("no other gender to switch to", throwsLike(() => core.setGender(made.folde
 // ---- the doll ------------------------------------------------------------------------------------------------------
 const d = core.describeCharacter(male);
 check("the doll is the male body, playing UI_full_shot", d.doll.body === "Base male body" && d.doll.clip === "UI_full_shot" && /ui_male\.anims$/.test(d.doll.anims));
-const box = core.dollInBox(male);
-check("the box gets body, head and eyes", box.length === 3 && box.every((o) => /\.mesh$/.test(o.mesh)));
-check("each piece its own key, by the character's id", new Set(box.map((o) => o.key)).size === 3 && box.every((o) => o.key.includes(asset.id)));
 check("female and male dolls differ", core.Doll.female.anims !== core.Doll.male.anims && core.Doll.female.rig !== core.Doll.male.rig);
 
 // ---- CDb: the creator's logic, on a small creator made here ----------------------------------------------------------
@@ -296,14 +294,9 @@ check("female and male dolls differ", core.Doll.female.anims !== core.Doll.male.
     const noProject = await call("npc_add", { character: "Ripperdoc", to: "project", project: data });
     check("npc_add: a folder that isn't a project is said", noProject.error && /not a WolvenKit project/.test(noProject.text));
   }
-  // Without the game the box says so; it never starts or touches the game. With the game running (REDnode answers on
-  // its port) the check is left out, so it never opens the box in someone's game (EF16's sitting, 2026-12-25).
-  const gameOn = await fetch("http://127.0.0.1:41820/mcp", { method: "GET", signal: AbortSignal.timeout(1500) }).then(() => true, () => false);
-  if (gameOn) console.log("skip the Shadow Box with no game says so: the game is running");
-  else {
-    const b = await call("npc_box", { character: "Ripperdoc" });
-    check("the Shadow Box with no game says so", b.error && /Start the game with REDnode|Shadow Box/.test(b.text), b.text);
-  }
+  // To these checks no game runs (EDGE_REDNODE_EDITOR above), so the box is never opened in someone's game (EF16).
+  const b = await call("npc_box", { character: "Ripperdoc" });
+  check("See in Game with no game says so, before building anything", b.error && /Start the game with REDnode/.test(b.text) && !fs.existsSync(core.previewDir()), b.text);
   await client.close();
 }
 

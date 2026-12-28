@@ -24,6 +24,7 @@ record you can spawn.
 - **The Wardrobe:** the game's clothes in their slots, with the game's own inventory pictures.
 - **Add to Project as an NPC:** its `.app` look, `.ent`, name and TweakXL record, with the face baked so its eyes,
   nose, mouth and jaw are yours and it blinks and talks as an NPC does.
+- **See in Game:** the whole design in the Shadow Box, drawn by the running game, with no project needed.
 - **The Library:** characters kept in the EDGE Library, shared by every EDGE tool.
 - **Game Assets:** the game's character creator presets and clothes, a click from a new character.
 - **For assistants:** `npc_*` tools over MCP, the same features as the editor.

@@ -38,6 +38,7 @@ npm run typecheck
 cd extensions/edgenpc
 node scripts/character-check.mjs            # part A offline
 node scripts/character-check.mjs --bridge   # and the game's files through REDbridge (reads only)
+node scripts/preview-check.mjs --bridge     # See in Game's previews, against a stand-in for the game; runs beside the other
 ```
 
 F5 in VS Code: **Run EDGEnpc (scratch Desk)** runs it on a scratch Desk and Library under `%TEMP%`, so a development build never touches the modder's own.

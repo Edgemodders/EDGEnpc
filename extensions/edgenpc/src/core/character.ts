@@ -282,18 +282,6 @@ export function describeCharacter(item: CharacterItem) {
     choices: choicesOf(item),
     /** The clothes by slot, as TweakDB records (npc_wardrobe says them in words). */
     clothes: clothesOf(item),
-    stage: "The game's face and body choices (CDb) and the clothes (CDc) are kept; seeing them on the doll comes next.",
+    stage: "The game's face and body choices (CDb) and the clothes (CDc) are kept; npc_box shows the whole design in the running game; the doll in the editor stands plain.",
   };
-}
-
-/** What the Shadow Box shows for the doll: the base body's own meshes, each at the floor's middle, so they fit together. */
-export function dollInBox(item: CharacterItem): { mesh: string; title: string; key: string; size: { height: number; width: number } }[] {
-  const doll = Doll[item.record.gender];
-  return doll.meshes.map((mesh, i) => ({
-    mesh,
-    // One title for the panel; each piece its own key, so showing the doll again replaces it.
-    title: i === 0 ? `${item.title} (${doll.label.toLowerCase()})` : `${item.title}, ${i === 1 ? "head" : "eyes"}`,
-    key: `edgenpc-character:${item.asset.id}:${i}`,
-    size: { height: 1.8, width: 0.8 },
-  }));
 }

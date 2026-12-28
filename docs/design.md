@@ -260,7 +260,7 @@ Built 2026-12-21 on the branch `character`, by the Character Designer session on
 | The item | **New Character...** makes `<name>.character.asset` on the Desk: `asset.json` (kind `character`, an id, the game's license) and `character.json` (`format`, `gender`). Later stages add the creator's choices and the clothes to `character.json` |
 | The tab | **Character: <name>**: **Female** / **Male**, **Show Doll**, **See in Game**; Body and Face and Wardrobe say what comes next. Restored after a window reload; closed before its folder moves |
 | The doll | The game's **base** body on `woman_base.rig` or `man_base.rig`, playing `UI_full_shot`, in REDcode's animation view beside the tab (`openAnimation`, way C). The inventory's clips are on the base rigs, so REDcode draws the base body (`wa`, `ma`), grey, not V's (`pwa`, `pma`), which it draws only for clips on V's skeleton. V's body comes with the wardrobe (CDc), whose garments are V's |
-| In the game | **See in Game** shows the base body's mesh, head and eyes in the Shadow Box, each at the floor's middle, at rest. **Unverified** whether the box draws a skinned mesh spawned alone; the idle there waits for the REDnode request below |
+| In the game | **See in Game** showed the base body's mesh, head and eyes in the Shadow Box, each at the floor's middle, at rest (passed in the game 2026-12-25, EF16). **Since ND (2026-12-28)** it shows the whole design as an NPC: [the plan](plan.html), "NDa and NDc as built" |
 | MCP | `npc_new`, `npc_list`, `npc_set`, `npc_box` |
 | Code | `src/core/character/`, `src/character/`, `packages/edgefab-mcp/src/character.ts`, `scripts/character-check.mjs`; small hunks in `extension.ts`, `deskView.ts`, `package.json`, `server.ts` |
 

@@ -12,8 +12,7 @@
 //   components, none visual, whose appearances name .app looks; its .app look holds every visible part.
 //
 // The face is baked (faceBake.ts, the owner's decision 5): every morph target part a plain mesh with the design's
-// shapes, the face rig built from V's per-face rigs. Unverified until the game can be run: the baked face moving and
-// talking, V's garments without garment support, the record's $base.
+// shapes, the face rig built from V's per-face rigs. Seen in the game 2026-12-25 (EF16): it moves, blinks and talks.
 
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -226,9 +225,10 @@ export interface NpcNames {
   recordFile: string;
 }
 
-export function npcNames(item: CharacterItem, mod: string): NpcNames {
+/** `as`: another name for its files and record than the Desk's (a preview's comes from its id). */
+export function npcNames(item: CharacterItem, mod: string, as?: string): NpcNames {
   const m = slug(mod, "mod");
-  const name = item.name;
+  const name = as ?? item.name;
   const folder = toGame(m, "characters", name);
   return {
     mod: m,
@@ -254,6 +254,15 @@ export interface NpcAddRequest {
   version: string;
   /** The mod folder in the project; default the project's name. */
   mod?: string;
+  /** Another name for its files than the Desk's. */
+  as?: string;
+  /** The scratch folder, made and thrown away; default `work` in the character's folder. */
+  work?: string;
+  /**
+   * Uses a part's baked mesh from the last add to this project when the face's choices are the same, so a change of
+   * clothes takes seconds. For EDGEnpc's own preview projects: in a modder's, the files may be theirs by now.
+   */
+  keepFace?: boolean;
   log?: (line: string) => void;
 }
 
@@ -307,32 +316,68 @@ async function bakeFace(r: NpcAddRequest & { item: CharacterItem; names: NpcName
   const rigs = { base: await baseFaceRig(r.call, gender), face: rigModelSpace(rig.Data.RootChunk) };
   const baked: string[] = [];
   const done = new Map<string, string>();
+  // What each kept mesh was baked from, beside the GLBs in source\raw.
+  const keptFile = onDisk(r.project.raw, toGame(r.names.folder, "face", "baked.json"));
+  let kept: Record<string, { from: string; said: string }> = {};
+  if (r.keepFace) {
+    try {
+      kept = JSON.parse(fs.readFileSync(keptFile, "utf8"));
+    } catch {
+      // none yet, or cut short: every part is baked again
+    }
+  }
+  const keep = () => {
+    fs.mkdirSync(path.dirname(keptFile), { recursive: true });
+    fs.writeFileSync(keptFile, JSON.stringify(kept, null, 2));
+  };
+  const game = r.keepFace ? ((await r.call("bridge.info", {}).catch(() => ({}))) as { archives?: number; files?: number }) : {};
+  let again = 0;
   for (const c of morphs) {
     const morph = String(val(c.morphResource?.DepotPath) ?? "");
     if (!morph) continue;
     let mesh = done.get(morph.toLowerCase());
     if (!mesh) {
       const stem = path.win32.basename(morph).replace(/\.morphtarget$/i, "");
+      mesh = toGame(r.names.folder, "face", `${stem}.mesh`);
+      const meshFile = onDisk(r.project.archive, mesh);
+      const from = createHash("sha1").update(JSON.stringify([r.version, game.archives, game.files, morph.toLowerCase(), picks.morphs, donors])).digest("hex");
+      if (r.keepFace && kept[stem]?.from === from && fs.existsSync(meshFile)) {
+        r.files.push(r.rel(meshFile));
+        done.set(morph.toLowerCase(), mesh);
+        baked.push(kept[stem].said);
+        again++;
+        r.components[r.components.indexOf(c)] = plainComponent(c, mesh);
+        continue;
+      }
+      // Forgotten before its file is written over, so a build stopped halfway never leaves a mesh under another face's name.
+      if (kept[stem]) {
+        delete kept[stem];
+        keep();
+      }
       const exp = await exportMorph(r.call, morph, path.join(r.work, "bake", stem));
       const result = await bakeGlb(exp.glb, picks.morphs, rigs);
       // Into the project's raw folder at the baked mesh's path, then imported over the morph target's own base mesh.
-      mesh = toGame(r.names.folder, "face", `${stem}.mesh`);
       const glb = onDisk(r.project.raw, mesh.replace(/\.mesh$/i, ".glb"));
       fs.mkdirSync(path.dirname(glb), { recursive: true });
       fs.copyFileSync(exp.glb, glb);
       const imported = (await r.call("project.import", { file: glb, rawDir: r.project.raw, archiveDir: r.project.archive, keep: false, template: exp.baseMesh })) as { ok: boolean };
-      const meshFile = onDisk(r.project.archive, mesh);
       if (!imported.ok || !fs.existsSync(meshFile)) throw new NpcError(`REDbridge couldn't import the baked ${stem} over ${exp.baseMesh}.`);
       r.files.push(r.rel(glb), r.rel(meshFile));
       done.set(morph.toLowerCase(), mesh);
-      baked.push(`${stem}: ${result.applied.length ? result.applied.join(", ") : "the base shape"}${result.joints ? `, ${result.joints} joints moved` : ""}`);
+      const said = `${stem}: ${result.applied.length ? result.applied.join(", ") : "the base shape"}${result.joints ? `, ${result.joints} joints moved` : ""}`;
+      baked.push(said);
+      if (r.keepFace) {
+        // Written as each is done, so a build stopped halfway goes on from there.
+        kept[stem] = { from, said };
+        keep();
+      }
     }
     r.components[r.components.indexOf(c)] = plainComponent(c, mesh);
   }
   const faceRig = r.components.find((c) => c.$type === "entAnimatedComponent" && val(c.name) === "face_rig");
   if (faceRig) faceRig.rig = rp(rigPath);
   else notes.push("The look has no face_rig: the baked face keeps V's rig.");
-  r.log(`Face baked: ${baked.length} parts, rig from ${FaceFeaturesWords(donors)}`);
+  r.log(`Face baked: ${baked.length} parts${again ? ` (${again} kept from the last time)` : ""}, rig from ${FaceFeaturesWords(donors)}`);
   return { notes, baked, rig: rigPath, donors };
 }
 
@@ -344,11 +389,11 @@ export async function addCharacterToProject(req: NpcAddRequest): Promise<NpcAddR
   const log = req.log ?? (() => undefined);
   const item = readCharacter(req.folder);
   const gender = item.record.gender;
-  const n = npcNames(item, req.mod ?? req.project.name);
+  const n = npcNames(item, req.mod ?? req.project.name, req.as);
   const base = NpcBase[gender];
   const files: string[] = [];
   const rel = (f: string) => path.relative(req.project.dir, f);
-  const work = path.join(req.folder, "work");
+  const work = req.work ?? path.join(req.folder, "work");
   fs.rmSync(work, { recursive: true, force: true });
   fs.mkdirSync(work, { recursive: true });
   try {

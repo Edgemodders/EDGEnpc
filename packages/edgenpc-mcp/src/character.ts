@@ -5,9 +5,9 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import {
-  characterControls, chooseControls, describeCharacter, dollInBox, findCharacter, findControl, listCharacters, newCharacter, randomize, setGender, startOver, usePreset, Doll,
+  characterControls, chooseControls, describeCharacter, findCharacter, findControl, listCharacters, newCharacter, randomize, setGender, startOver, usePreset,
   characterWardrobe, dress, findItem, itemIcon, itemMeshes, slotItems, BaseSlots,
-  addCharacterToLibrary, addCharacterToProject, libraryRoot, projectFolders,
+  addCharacterToLibrary, addCharacterToProject, libraryRoot, packNpcPreview, projectFolders, BoxViews,
   type CharacterGender, type DesignResult, type DressResult,
 } from "../../../extensions/edgenpc/src/core";
 
@@ -18,7 +18,8 @@ const wornInWords = (r: DressResult) => ({
   said: r.said,
   slots: r.worn.map((x) => ({ slot: x.slot.label, wears: x.item ? { item: x.item.id, name: x.item.name } : x.missing ? `${x.missing}, not in the game now` : "nothing" })),
 });
-import { showInShadowBox } from "../../../extensions/edgenpc/src/shadowBox/shadowBox";
+import { gameIsThere, NoGame, shadowBoxState } from "../../../extensions/edgenpc/src/shadowBox/shadowBox";
+import { isInBox, lookInBox, showNpcInBox } from "../../../extensions/edgenpc/src/shadowBox/npcBox";
 
 type Call = (method: string, params: Record<string, unknown>) => Promise<unknown>;
 
@@ -62,7 +63,7 @@ export function registerCharacterTools(server: McpServer, kit: ToolKit): void {
       description:
         "The Character Designer: a new character on EDGEnpc's Desk (a <name>.character.asset item), standing as the game's plain doll, female or male: the base body on the game's own rig, " +
         "playing the idle the game's inventory plays. It is a design to build an NPC from; V's own look stays the game's character creator. " +
-        "So far a character holds its name and gender (stage CDa); the game's face and body choices and the wardrobe come in later stages. Ask the user female or male; don't guess.",
+        "Then npc_set gives it a face, a body and clothes, npc_box shows it in the running game, and npc_add puts it in a project. Ask the user female or male; don't guess.",
       inputSchema: {
         name: z.string().describe("Its name in words, such as 'Night market fixer'."),
         gender: Gender.describe("'female' or 'male': which base body the doll stands on."),
@@ -174,7 +175,7 @@ export function registerCharacterTools(server: McpServer, kit: ToolKit): void {
         "Changes a character on the Desk, as the Character tab does. gender puts the doll on the other base body (each gender keeps its own Body and Face choices). " +
         "choose sets Body and Face controls (npc_creator lists them): each { control, value } with value a choice's number from npc_creator, its label (\"05\"), or a color's words (\"warm ivory\"), applied in order, " +
         "so set a hairstyle before its hair color. preset puts on one of the game's own looks (corpo, nomad, street) in place of the choices; random picks every control the game's Randomize changes; start_over goes back to the game's defaults. " +
-        "One of these per call, gender first if both. The doll does not show Body and Face choices yet; they are kept with the character, in the game's own preset form. " +
+        "One of these per call, gender first if both. They are kept with the character, in the game's own preset form; npc_box shows them in the running game (the doll in the editor stands plain). " +
         "wear puts clothes on (items from npc_wardrobe, each into its own slot, replacing what was there) and take_off empties slots by name; both together are one change, done in that order. " +
         "Clothes are one outfit for both bodies.",
       inputSchema: {
@@ -227,7 +228,7 @@ export function registerCharacterTools(server: McpServer, kit: ToolKit): void {
         "(V's head by skin tone, face rig, hair, eyes, brows, teeth, makeup, cyberware, piercings, body, arms, nails, and its clothes for its body), an .ent copied from the game's plain citizen with that look, " +
         "its name in the game, and a TweakXL Character record (Character.<mod>_<name>, by $base on a friendly civilian of the game's) that spawns it; adding again replaces them. " +
         "The face is baked: each morph target part (head, eyes, brows, teeth, marks, the chest) a plain mesh with the design's shapes, and the face rig built from V's per-face rigs (the eyes' rig, then the jaw, ear, nose and mouth bones from theirs), so the eyes sit right. " +
-        "A first add takes about a minute (each part exported and imported through REDbridge). Pack the project to put it in the game; unverified in the game so far. " +
+        "A first add takes about a minute (each part exported and imported through REDbridge). Pack the project to put it in the game; to only look at the design, npc_box needs no project. " +
         "to 'library': into the EDGE Library as <name>.character.asset (in folder, under the Library's root), or updated where it is, one version up.",
       inputSchema: {
         character: z.string().describe("The character's name (npc_list) or its folder."),
@@ -261,16 +262,35 @@ export function registerCharacterTools(server: McpServer, kit: ToolKit): void {
     {
       annotations: kit.annotations.onThisPc,
       description:
-        "Shows a character's doll in the Shadow Box, the running game's black room, drawn by the game itself: the base body's meshes, at rest (playing the idle in the box comes later). " +
-        "Needs the game running with REDnode, a save loaded and the Shadow Box installed; it says so in plain words otherwise. The player presses F10 in the game to turn it with the mouse.",
-      inputSchema: { character: z.string().describe("The character's name (npc_list) or its folder.") },
+        "See in Game: a character's whole design (face, hair, body, clothes) as the game draws it, in the Shadow Box, the running game's black room. It is built as npc_add builds an NPC, its face baked, " +
+        "in EDGEnpc's own preview project, and swapped into the running game; no project of the user's is needed or touched. A new face takes up to a minute, a change of clothes or hair a few seconds, and an unchanged design no build at all. " +
+        "Shown again after a change, the view stays where it was, so before and after can be compared. " +
+        "view moves the camera to a part of the body: face (eyes, nose, mouth, jaw, brows, makeup), head (hair, ears, piercings), torso, hands (nails), legs, feet, or whole. With look_only the view moves on the NPC already there, with nothing built. " +
+        "Needs the game running with REDnode, a save loaded and the Shadow Box installed; it says so in plain words otherwise. The game's time runs while they stand there. The player can turn them with the mouse; Esc closes the box.",
+      inputSchema: {
+        character: z.string().describe("The character's name (npc_list) or its folder."),
+        view: z.enum(BoxViews).optional().describe("Default: whole the first time, then where the view was."),
+        look_only: z.boolean().optional().describe("Only move the view; needs view, and the character in the box already."),
+      },
     },
-    async ({ character }) => {
+    async ({ character, view, look_only }) => {
       try {
         const item = findCharacter(character);
-        const r = await showInShadowBox("EDGEnpc", dollInBox(item), { title: `${item.title}, the doll` });
+        // The game first: nobody waits for a face bake to hear that it isn't running.
+        if (!gameIsThere()) throw new Error(NoGame);
+        const box = await shadowBoxState("EDGEnpc");
+        if (!box.ok) throw new Error(box.say);
+        if (look_only) {
+          if (!view) throw new Error("With look_only, pass view: where to look.");
+          if (!isInBox(box.result, item.asset.id)) throw new Error(`${item.title} isn't in the Shadow Box: call npc_box without look_only first.`);
+          const r = await lookInBox(view, item.record.gender);
+          if (!r.ok) throw new Error(r.say);
+          return text({ looking: view, box: r.result });
+        }
+        const preview = await packNpcPreview({ folder: item.folder, call: await kit.call(), version: kit.version });
+        const r = await showNpcInBox(preview, view);
         if (!r.ok) throw new Error(r.say);
-        return text({ shown: item.title, meshes: Doll[item.record.gender].meshes, box: r.result });
+        return text({ shown: item.title, entity: preview.entity, built: preview.kept ? "kept: nothing changed since the last time" : "new", notes: preview.notes, box: r.result });
       } catch (e) {
         return failure(e);
       }

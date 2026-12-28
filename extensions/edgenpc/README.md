@@ -11,7 +11,8 @@ your mod as NPCs of their own. Part of the EDGE tools.
   with the shapes you chose, so it blinks and talks as an NPC does.
 - **Library:** keep characters in the EDGE Library, shared by every EDGE tool.
 - **Game Assets:** the game's character creator presets, a click from a new character, and its clothes by slot.
-- **See in Game:** the doll in the Shadow Box, drawn by the game (needs REDnode and the Shadow Box).
+- **See in Game:** your whole design, face, hair and clothes, in the Shadow Box, drawn by the running game, the view
+  brought to what you change (needs REDnode and the Shadow Box).
 - **Assistants:** EDGEnpc's MCP server gives Claude Code and other assistants the same features (`npc_*` tools).
   **Connect an Assistant (MCP)...** on the Desk's menu sets it up.
 

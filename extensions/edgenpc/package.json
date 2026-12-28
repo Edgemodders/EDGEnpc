@@ -498,7 +498,7 @@
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "check": "node scripts/character-check.mjs",
+    "check": "node scripts/character-check.mjs && node scripts/preview-check.mjs",
     "test": "node --test test/connect.test.ts test/openRows.test.ts test/media.test.ts"
   },
   "devDependencies": {
