@@ -68,6 +68,29 @@ for three things:
 Proposed order: N0, then ND, then NE (which uses ND's calls), before NA, NC and NB. Each stage's steps and test are
 written when it starts, at the owner's word.
 
+### What N0 found (2026-12-28, reads only)
+
+The full list, with what each fact rests on, is in [Tests, N0](testing.md#n0-the-live-check). In short:
+
+| Question | Answer |
+|---|---|
+| Is the customization system there outside the mirror's menu? | **Yes.** It answers in the world, and says V has the customization component. Its option lists are empty until an edit is started |
+| Does the mirror edit V? | **No.** The game's scripts dress a preview puppet, edit that, then keep or discard the result. V changes only when it is kept |
+| Can face shapes be set directly on a body? | **Not from script.** The morph components have no script functions. The way in is the system's own option calls |
+| Can the calls work on a stand-in in the world? | **Not known yet.** Another project's notes say yes, on a stand-in with the customization components, but through native code of its own: the game's call that takes the target asks for a `PlayerPuppet`. A trial has to show what REDnode can do |
+| A close-up camera? | **Yes, already built.** The Shadow Box has its own camera, down to 0.05 m, moved with `shadow_box__look`. The mirror's own camera places work only inside its menu |
+
+### ND's shape, proposed (waits on the owner's word)
+
+A stand-in is edited, never V. This replaces "live on V" in the table above.
+
+| Part | What | Rests on |
+|---|---|---|
+| **ND0 The trial** (first, small) | On a throwaway save: spawn a stand-in in the Shadow Box, start an edit on it, change the hair, then one face shape, then discard, and check V and the save are as before. `FinalizeState` and `ReFinalizeState` (which keep a change) are never called | The owner's yes: it spawns and calls changes |
+| **NDa The exact result** | See in Game shows the built NPC in the Shadow Box, its face baked, from a preview project swapped in with REDnode | Known parts: EF16 showed the built NPC in the game, and EDGEfab previews props this way. Does not depend on ND0 |
+| **NDb Live editing** | Each change on the Character tab shows on the stand-in at once; clothes by REDnode's equip | ND0 passing. If it fails, NDa is what ND ships |
+| **NDc Camera to the feature** | Editing eyes, hair, nails or shoes moves the Shadow Box's view there | `shadow_box__look`, as it is |
+
 ## Open with the owner
 - REDcode #60, the character stage in REDcode's 3D view (filed by this session as EDGEfab's): the doll moves onto it
   when REDcode builds it. The request moves to EDGEnpc's name.

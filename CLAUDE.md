@@ -9,7 +9,7 @@ EDGEnpc was built by the session that made EDGEfab's Character Designer (2026-12
 1. **Tell the other sessions you own EDGEnpc now.** List them with `ListAgents` and message by name: **EDGEweb** (the dashboard, the nightly script runs, the shared rules) and **EDGEfab** (the Shadow Box's home, the split of people and things). In EDGEweb's `docs/assets/dashboard/status.js`, set EDGEnpc's `sessions` to your session's name and its `checkedBy` to you and the date.
 2. **Read what is waiting** (the table below), then the Current Tests page's answers (`db_list`, collection `feedback`) and EDGEweb's results of the last nightly run, if any came.
 3. **Build and check before changing anything:** `npm install`, `npm run build`, `npm run typecheck`, then in `extensions/edgenpc`: `node scripts/character-check.mjs` (78 offline), `node scripts/character-check.mjs --bridge` (150 with the game's files, about 8 minutes, the game closed: with the game running its Shadow Box check is skipped) and `npm test` (Connect an Assistant, 4).
-4. **Next work, in order:** N0 when the owner has the game running (how, below), then ND and NE at the owner's word, then the first release at the owner's word.
+4. **Next work, in order:** ND (its shape is proposed in docs/plan.md after N0, done 2026-12-28; ND0, the trial, comes first), then NE, each at the owner's word, then the first release at the owner's word.
 
 ### What is waiting (2026-12-28)
 
@@ -17,13 +17,13 @@ EDGEnpc was built by the session that made EDGEfab's Character Designer (2026-12
 |---|---|---|
 | The Views test's steps 9 to 11 and CDc's steps 12 and 13 (the rest of the 47 steps ran as expected on `5868509`, 2026-12-28; these are its findings, fixed the same day) | EDGEweb's next script run; the owner starts each night's run | docs/testing.md; dashboard hand tests `waits: script` |
 | NP2: Connect EDGEnpc to Claude Code (3 steps) | The owner, in VS Code through F5 (it writes their real Claude Code settings) | Current Tests page `#NP2`; docs/testing.md "Connect an Assistant" |
-| N0 the live check | The owner at the PC with the game running and a save loaded (they said they would) | docs/plan.md, "Seeing a design while it is made" |
+| ND's shape and ND0, the trial of an edit on a stand-in (it spawns and calls changes, so on a throwaway save) | The owner's yes | docs/plan.md, "ND's shape, proposed"; what N0 found: docs/testing.md, N0 |
 | EDGEbuilder #19 (the `character` kind is EDGEnpc's in the Library's shared rules) | EDGEbuilder's session | The first release waits for it |
 | REDcode #60 (a character stage the doll can move onto) | REDcode's session | When built, the doll shows the design's parts and face; take it at once |
 | Questions put to the owner, unanswered | The owner | (1) Write EDGEweb's shared rules of 2026-12-25 and 26 into this file? (the folded-row rule; the filter's state above the rows; the folder guard; Filter on a page). They are followed already; EDGEweb says they go into this file only on the owner's word. (2) Draft the wiki pages now, unpublished, or at the release? (3) The order NA, NC, NB after NE? |
 | Two old test mods in EDGEdeck's library, `edgefab-cdd-character-npc-test` and `-2` (off, out of the game) | Removing them from the library once EDGEnpc has its own test project (`tools/test/npc-test-project.cjs`) | EDGEdeck's `edgedeck_remove` |
 
-### N0, how to run it
+### N0, how it was run (done 2026-12-28, reads only; step 2's stand-in is left for ND0)
 
 The owner starts the game with REDnode and loads a save. Claude Code reaches the game through the EDGE plugin's `rednode` server (`plugin:edge:rednode`; at `http://127.0.0.1:41820/mcp`). If it failed to connect when the session started (the game wasn't running), the owner reconnects it with `/mcp`. Then, read only:
 

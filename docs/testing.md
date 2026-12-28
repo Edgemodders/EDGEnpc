@@ -18,12 +18,49 @@ Part A of every stage is `node scripts/character-check.mjs` in `extensions/edgen
 
 | Test | Kind | Phase | Last run | Result |
 |---|---|---|---|---|
+| [N0: The live check](#n0-the-live-check) | In the running game, by Claude, reads only | N0 | 2026-12-28 | **Done**: the game's customization system answers outside the mirror's menu. Whether it can edit a stand-in is not tested (ND0, at the owner's word) |
 | [Connect an Assistant](#connect-an-assistant) | Offline (unit tests, a scratch home and stand-in commands); in VS Code by the owner | EDGEnpc | 2026-12-26 | Part A **pass** (4 tests). Part B **not run** (3 steps, the owner's: they write the real settings) |
 | [Views: The four views, Search and Filter](#views-the-four-views-search-and-filter) | In VS Code, by EDGEweb's script or the owner | EDGEnpc | 2026-12-28 | **Partly run** (EDGEweb by script on `5868509`: steps 1 to 8 as expected; 9 to 11 not, fixed, to run again) |
 | [CDd: Into the game as an NPC](#cdd-into-the-game-as-an-npc) | Offline by Claude (a scratch Desk, Library and projects, the MCP server, REDbridge reads); VS Code steps by script or the owner; the game by the owner | CD (Character Designer), branch `character` | 2026-12-28 | Part A **pass** (78 checks, 150 with the game's files, with the face bake since run 2). Part B **pass** (EDGEweb by script on EDGEnpc's `5868509`: all 7, step 7's words brought up to EDGEnpc's own view). Part C **pass** (2026-12-25, EF16: steps 3 and 4 after two fixes found in the sitting, the face's visual controller and the scanner's name) |
 | [CDc: The Wardrobe](#cdc-the-wardrobe) | Offline by Claude (a scratch Desk, a wardrobe made in the script, the MCP server, REDbridge reads); VS Code steps by script or the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (65 checks, 111 with the game's files; 146 on `character` now). Part B **pass** (EDGEweb by script on `2806d46`: all 8; step 2's Look passed by the owner 2026-12-26, NP1; again on EDGEnpc's `5868509` 2026-12-28, steps 1 to 11). Steps 12 and 13 (that run's two findings, fixed) for the next run |
 | [CDb: Body and Face](#cdb-body-and-face) | Offline by Claude (a scratch Desk, a creator made in the script, the MCP server, REDbridge reads); VS Code steps by script or the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (52 checks, 85 with the game's files; 146 on `character` now). Part B **pass** (EDGEweb by script on `2806d46`: all 10; step 1's Look passed by the owner 2026-12-26, NP1; again on EDGEnpc's `5868509` 2026-12-28) |
 | [CDa: The doll](#cda-the-doll) | Offline by Claude (a scratch Desk, the MCP server, REDbridge reads); VS Code steps by script or the owner; the game by the owner | CD (Character Designer), branch `character` | 2026-12-21 | Part A **pass** (33 checks, 44 with the game's files; 146 on `character` now). Part B **pass** (EDGEweb by script on `2806d46`: all 8; steps 2 and 3's Looks passed by the owner 2026-12-26, NP1; again on EDGEnpc's `5868509` 2026-12-28). Part C **pass** (2026-12-25, EF16, all 3) |
+
+## N0: The live check
+
+Can a design be shown live in the running game? Read by Claude through REDnode; nothing in the game was changed.
+
+**Before:** the game running with REDnode, a save loaded. Every call is a read (`gameapi_lookup`, `api_read`,
+`game_state`, `shadow_box__state`).
+
+| # | Do | Seen, 2026-12-28 (REDnode 0.105.1, a female V) |
+|---|---|---|
+| 1 | `GameInstance.GetCharacterCustomizationSystem` | A live `gameuiCharacterCustomizationSystem`, in the world, no menu open |
+| 2 | Its `GetState` | A `gameuiCharacterCustomizationState`; `IsBodyGenderMale` false |
+| 3 | Its `HasCharacterCustomizationComponent` on V | true |
+| 4 | Its `GetHeadOptions`, and `GetUnitedOptions` with all three parts | Both empty: no edit is started outside the menu |
+| 5 | Look up its functions | Start: `InitializeOptionsFromFinalizedState`, `ApplyEditTag`. Change: `ApplyChangeToOption`. Keep: `ReFinalizeState`, `FinalizeState`. Discard: `CancelFinalizedStateUpdate`. Target: `SetCustomizationOptionsResource`, which asks for a `PlayerPuppet` |
+| 6 | Look up `entMorphTargetManagerComponent` and `entMorphTargetSkinnedMeshComponent` | No script functions: face shapes can't be set directly |
+| 7 | Look up the camera types | `gameCameraComponent` has `Activate`, `Deactivate`, `SetFOV`, `SetZoom`. The Shadow Box spawns a camera of its own this way |
+
+**From the game's own scripts (decompiled, read only):** the mirror edits a preview puppet, not V. It puts the
+customization head and arms on the puppet, starts the edit, applies one option at a time, then keeps or discards. Its
+camera places (`UI_Eyes`, `UI_Hairs`, `UI_Lips`, `UI_FingerNails` and others) belong to the menu.
+
+**From other projects' notes (their claims, not checked here):**
+- cyberpunk-vr-port runs the option calls on a stand-in, with native code of its own for the target. An option set to
+  the value it already has does nothing, so a second edit needs each value applied again.
+- Its live checks were with a male V only.
+- After an edit, the system can keep the stand-in as its target, and the game's mirror then opens empty until it is
+  reset. ND has to put this back.
+
+**Not tested:** whether a change shows on a stand-in, or on V, outside the menu; whether REDnode can pass a stand-in
+where a `PlayerPuppet` is asked for; whether keeping a change saves the game. The first two need calls that change
+things, so they wait for the owner (ND0 in [the plan](plan.md)).
+
+| Run | Result |
+|---|---|
+| 2026-12-28, by Claude, reads only | **Done.** The system answers outside the menu; whether a stand-in can be edited is for ND0 |
 
 ## Connect an Assistant
 
