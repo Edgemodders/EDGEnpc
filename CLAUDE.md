@@ -2,14 +2,66 @@
 
 EDGEnpc is the EDGE character designer for Cyberpunk 2077: a VS Code extension (`edgemodders.edgenpc`) and an MCP server (`@edgemodders/edgenpc-mcp`, tools `npc_*`). A modder designs a person with the game's own character creator and wardrobe, on a doll playing the inventory's idle, then adds them to a WolvenKit (REDcode) project as an NPC of their own: an `.app` look, an `.ent`, a name, a TweakXL `Character` record, the face baked with the chosen shapes. Read [docs/plan.md](docs/plan.md) and [docs/design.md](docs/design.md) first.
 
-## Status and next step
+## Start here (a new session, handed over 2026-12-28)
 
-- **Born 2026-12-25** (the owner): the Character Designer, built on EDGEfab's branch `character` 2026-12-21 to 25 by this session (stages CDa to CDd, all passed there, CDa and CDd in the game on 2026-12-25), becomes its own tool, owned by this session. The repo got the standard EDGE scaffolding copied from EDGEfab (release and pages workflows, brand, Nexus and release tools, docs site), the code moved (core, the Character tab, the MCP tools as `npc_*`, `scripts/character-check.mjs`), and the four standard views: **Desk, Project, Library, Game Assets** (Game Assets: the game's character creator presets and clothes). **No Properties view** (the owner left it to this session; a character's click opens its Character tab, which shows everything). Part A passes on EDGEnpc's build (78 offline, 150 with `--bridge`).
-- **EDGEfab keeps its branch `character` and worktree** until the owner is done with it (EDGEfab's session asked, 2026-12-25); nothing from it merges into EDGEfab's main. EDGEfab's docs (plan.md's Character Designer section, CLAUDE.md's CD bullet) are EDGEfab's session's to change, after the owner says where the rest of the character work goes (FWc, FWd accessories and gadgets on the doll, FN NPC looks, FB bodies).
-- **People here, things in EDGEfab (the owner, 2026-12-25):** "EDGEfab deals with things, EDGEnpc deals with persons." From EDGEfab's plan, FN NPC looks and FB Bodies come to EDGEnpc (proposed stages NA, NB), and FWc's placing half (NC Accessories on the doll); making accessories and wearables (FWc's making half, FWd) and refitting garments to bodies stay EDGEfab's. docs/plan.md, "People here, things in EDGEfab". Stages are proposals until the owner's word.
-- **Seeing a design while it is made (the owner, 2026-12-26):** the doll and See in Game show the plain body; a design is seen whole only as a built NPC. Proposed (docs/plan.md, same title): **N0** a live check with REDnode in the running game (the game's character customization system the mirror uses, on V or a stand-in; camera calls), **ND** See in Game showing the design (live on V, V's look put back; and the built NPC in the Shadow Box), **NE** an in-game REDnode app "EDGEnpc" in an app pack (the go-between, and a designer of its own on V's puppet and inventory), and the camera brought to the feature being edited (face, head, hands, feet) in the game and, with REDcode #60, in the editor. The owner runs the game for N0 when back at the PC; N0 first.
-- **Next:** part B of CDa to CDd again on EDGEnpc's build (EDGEweb's script); a Current Tests page and a dashboard entry of EDGEnpc's own; EDGEbuilder's shared Library rules (draft 8's `character` kind says "by EDGEfab": ask for EDGEnpc); REDcode #60 under EDGEnpc's name; the first release at the owner's word.
-- **What changed in the move:** records are `<name>.edgenpc.json` in a project's `source\raw` (EDGEfab's were `.edgefab.json`), the asset's `madeBy` is `edgenpc`, the data folder `%LOCALAPPDATA%\EDGEnpc` (`EDGENPC_DATA` for tests), REDbridge override `EDGENPC_REDBRIDGE`.
+EDGEnpc was built by the session that made EDGEfab's Character Designer (2026-12-21 to 28), then handed over at the owner's ask. Everything it knew is in this file, docs/plan.md, docs/design.md and docs/testing.md; nothing lives only in its chat or scratchpad.
+
+1. **Tell the other sessions you own EDGEnpc now.** List them with `ListAgents` and message by name: **EDGEweb** (the dashboard, the nightly script runs, the shared rules) and **EDGEfab** (the Shadow Box's home, the split of people and things). In EDGEweb's `docs/assets/dashboard/status.js`, set EDGEnpc's `sessions` to your session's name and its `checkedBy` to you and the date.
+2. **Read what is waiting** (the table below), then the Current Tests page's answers (`db_list`, collection `feedback`) and EDGEweb's results of the last nightly run, if any came.
+3. **Build and check before changing anything:** `npm install`, `npm run build`, `npm run typecheck`, then in `extensions/edgenpc`: `node scripts/character-check.mjs` (78 offline), `node scripts/character-check.mjs --bridge` (150 with the game's files, about 8 minutes, the game closed: with the game running its Shadow Box check is skipped) and `npm test` (Connect an Assistant, 4).
+4. **Next work, in order:** N0 when the owner has the game running (how, below), then ND and NE at the owner's word, then the first release at the owner's word.
+
+### What is waiting (2026-12-28)
+
+| What | Waits on | Where |
+|---|---|---|
+| CDa to CDd part B again on EDGEnpc's own build (36 steps) and the Views test (11 steps) | EDGEweb's nightly script run, build `f549a89` or newer; the owner starts each night's run | docs/testing.md; dashboard hand tests `waits: script` |
+| NP2: Connect EDGEnpc to Claude Code (3 steps) | The owner, in VS Code through F5 (it writes their real Claude Code settings) | Current Tests page `#NP2`; docs/testing.md "Connect an Assistant" |
+| N0 the live check | The owner at the PC with the game running and a save loaded (they said they would) | docs/plan.md, "Seeing a design while it is made" |
+| EDGEbuilder #19 (the `character` kind is EDGEnpc's in the Library's shared rules) | EDGEbuilder's session | The first release waits for it |
+| REDcode #60 (a character stage the doll can move onto) | REDcode's session | When built, the doll shows the design's parts and face; take it at once |
+| Questions put to the owner, unanswered | The owner | (1) Write EDGEweb's shared rules of 2026-12-25 and 26 into this file? (the folded-row rule; the filter's state above the rows; the folder guard; Filter on a page). They are followed already; EDGEweb says they go into this file only on the owner's word. (2) Draft the wiki pages now, unpublished, or at the release? (3) The order NA, NC, NB after NE? |
+| Two old test mods in EDGEdeck's library, `edgefab-cdd-character-npc-test` and `-2` (off, out of the game) | Removing them from the library once EDGEnpc has its own test project (`tools/test/npc-test-project.cjs`) | EDGEdeck's `edgedeck_remove` |
+
+### N0, how to run it
+
+The owner starts the game with REDnode and loads a save. Claude Code reaches the game through the EDGE plugin's `rednode` server (`plugin:edge:rednode`; at `http://127.0.0.1:41820/mcp`). If it failed to connect when the session started (the game wasn't running), the owner reconnects it with `/mcp`. Then, read only:
+
+1. `gameapi_lookup` for the character customization system the mirror and the ripperdoc use (`gameuiICharacterCustomizationSystem` and its state and option types, `ApplyChangeToOption`-like calls), its owner (`GameInstance` getter), and whether it acts only inside the mirror's menu.
+2. Whether it can act on V outside the menu, and on a stand-in spawned from V's template (`world_spawn` with V's player `.ent`); `api_read` for reads only. Changing V changes the player's save: never call a change before the owner agrees, and keep V's own state to put back.
+3. The camera calls for a close-up (REDnode's own, or the Shadow Box's `shadow_box__look`).
+4. Write what was found into docs/plan.md and docs/testing.md (an N0 section), then propose ND's shape to the owner.
+
+## Status
+
+- **Born 2026-12-25** (the owner): the Character Designer, built on EDGEfab's branch `character` 2026-12-21 to 25 (stages CDa to CDd, all passed there, CDa and CDd in the game on 2026-12-25 as EF16, after fixing an NPC look's visual controller and the scanner's name), became its own tool. The repo got the standard EDGE scaffolding copied from EDGEfab (release and pages workflows, brand, Nexus and release tools, docs site), the code moved (core, the Character tab, the MCP tools as `npc_*`, `scripts/character-check.mjs`), and the four standard views: **Desk, Project, Library, Game Assets** (Game Assets: the game's character creator presets and clothes). **No Properties view** (the owner left it to this session; a character's click opens its Character tab, which shows everything).
+- **Built since, on EDGEnpc's own build:** Search and Filter in every view with the owner's rules (the filled funnel; a row folded while filtering stays folded until a new filter finds something inside it; the full state above the rows and a short word in the header); the owner's NP1 Looks passed (CDa to CDc part B passed, 2026-12-26); three Character tab fixes from the owner (the doll's tab stays in its group on a wardrobe pick, a slot's list scrolls in a box, the slot's Filter box has an x); Connect an Assistant on EDGEfx's pattern (a row per assistant found, plugin-aware, connected twice said; remove lines one to a line, never `&&`); `tools/shots` removed (it cleared a folder it didn't make).
+- **EDGEfab keeps its branch `character` and worktree** (`../EDGEfab/.claude/worktrees/character`) until the owner is done with it; nothing from it merges into EDGEfab's main. It is the record of CDa to CDd's history.
+- **People here, things in EDGEfab (the owner, 2026-12-25):** "EDGEfab deals with things, EDGEnpc deals with persons." From EDGEfab's plan, FN NPC looks and FB Bodies come to EDGEnpc (proposed stages NA, NB), and FWc's placing half (NC Accessories on the doll); making accessories and wearables (FWc's making half, FWd) and refitting garments to bodies stay EDGEfab's. EDGEfab's docs say the same (its main `cd0b8de`). Three things to agree with EDGEfab when its clothing starts: the Wardrobe listing EDGEfab's clothing, a body's offset for refitting, an accessory's place on the body.
+- **Seeing a design while it is made (the owner, 2026-12-26):** the doll and See in Game show the plain body; a design is seen whole only as a built NPC. Proposed (docs/plan.md, same title): **N0** the live check, **ND** See in Game showing the design (live on V, V's look put back; and the built NPC in the Shadow Box), **NE** an in-game REDnode app "EDGEnpc" in an app pack (the go-between, and a designer of its own on V's puppet and inventory; follow how EDGEfx ships `rednode/` with `rednode-app.json` and `service.mjs`, and EDGEfab's Shadow Box app, and the `edge:rednode-mods` skill), and the camera brought to the feature being edited (face, head, hands, feet) in the game and, with REDcode #60, in the editor. Order proposed: N0, ND, NE, then NA, NC, NB.
+- **What changed in the move:** records are `<name>.edgenpc.json` in a project's `source\raw` (EDGEfab's were `.edgefab.json`), the asset's `madeBy` is `edgenpc`, the data folder `%LOCALAPPDATA%\EDGEnpc` (`EDGENPC_DATA` for tests), REDbridge override `EDGENPC_REDBRIDGE`, scratch home for Connect `EDGENPC_CONNECT_HOME`.
+- **The activity bar icon** stays the head and shoulders in the HUD brackets (the owner, 2026-12-26; a smaller variant, option A, was shown and not taken).
+
+## What is where
+
+| Thing | Where |
+|---|---|
+| The core (no VS Code; the MCP server bundles it) | `extensions/edgenpc/src/core/`: `character.ts` (the Desk item), `creator.ts` (the game's character creator), `choose.ts`, `wardrobe.ts`, `dress.ts`, `npc.ts` (Add to Project as an NPC: the merged look, the visual controller, the citizens' face graph, the record), `faceBake.ts` (the face bake and the composed face rig), `characterLibrary.ts`, `projectCharacters.ts`; `common/` the helpers from EDGEfab's core (settings, bridge, Library, project paths, game JSON, pixels, the filter matcher) |
+| The extension | `extensions/edgenpc/src/`: `extension.ts`, `characterTab.ts` (the Character tab webview), `register.ts` (its commands), `views.ts` (the four views), `viewQuery.ts` (Search and Filter), `redcode.ts` (REDcode's bridge and project), `mcp.ts` and `connect.ts` (Connect an Assistant), `shadowBox/shadowBox.ts` (EDGEfab's client, copied unchanged) |
+| The MCP server | `packages/edgenpc-mcp/src/`: `server.ts`, `character.ts` (`npc_new`, `npc_list`, `npc_creator`, `npc_wardrobe`, `npc_set`, `npc_add`, `npc_box`) |
+| Checks | `extensions/edgenpc/scripts/character-check.mjs` (part A of CDa to CDd), `extensions/edgenpc/test/connect.test.ts` (`npm test`) |
+| The in-game test character | `tools/test/npc-test-project.cjs <project folder>`: builds a project with its own Desk, the Night market fixer added as an NPC, packed into `tests\edgenpc_character\` for EDGEdeck. EF16 used EDGEfab's `Projects\EDGEfab_Character` |
+| Pictures of EDGEweb's run of 2026-12-24 | `C:\Users\VYRAL\AppData\Local\Temp\claude\993bdc3d37419bae\4b1bca9e-2457-431e-a2eb-cde92c91caff\scratchpad\out\n1224\char` (EDGEweb's scratchpad: may be gone) |
+| Launch configurations | `.vscode/launch.json`: **Run EDGEnpc (scratch Desk)** (a scratch Desk and Library under `%TEMP%`) and **Run EDGEnpc** |
+
+## Things learned the hard way
+
+- **An NPC look needs an `entVisualControllerComponent` (`AppearanceVisualController`) listing its meshes**, as every citizen look has, or its face never animates (animation level 4, no blinking, no lips). Found live in the game 2026-12-25 by reading the face's bones with REDnode's `world_bones` beside a citizen's, then swapping one change at a time in with `archives_reload`. The citizens' face graph (`woman_average_sermo`, `man_average_sermo`) and the eyes' donor face's facial setup go with it.
+- **The scanner shows `fullDisplayName`**, not `displayName`: a `Character` record sets both, or it shows the base NPC's name.
+- **REDcode plays a clip in the active editor group**: make the doll's own group active first (`focusGroupOf`), or its tab moves.
+- **A Character tab page script is a template literal in TypeScript**: escape `\u` as `\\u`, and check the built page script parses after a change.
+- **REDnode's `archives_reload` with a full path** swaps an archive into the running game and respawns REDnode's spawns: the fast way to try a change in the game. It leaves the game folder's copy changed, so EDGEdeck's next deploy asks about it (answer with `restore` for the mod's own file).
+- **EDGEdeck won't deploy while the game runs** (it holds the mod files open).
 
 ## The EDGE family, as it touches EDGEnpc
 
@@ -18,10 +70,12 @@ EDGEnpc is the EDGE character designer for Cyberpunk 2077: a VS Code extension (
 | REDcode | The project, the doll in its animation view (`openAnimation`), its REDbridge. REDcode #60 asks for a character stage EDGEnpc drives part by part |
 | REDbridge | Every game file read and write, as a separate process |
 | EDGEmat | `@edgemodders/edgemat-core` on npm: the game's clothes (`loadItems`, `itemMaterials`), REDbridge's client |
-| EDGEfab | Where the Character Designer began; the Shadow Box's home (`packages/shadow-box`): EDGEnpc copies its PC client unchanged |
-| REDnode and the Shadow Box | See in Game: the doll or an NPC drawn by the game |
+| EDGEfab | Where the Character Designer began; the Shadow Box's home (`packages/shadow-box`): EDGEnpc copies its PC client unchanged. Things (clothing, accessories) |
+| EDGEfx | The pattern for Connect an Assistant (`src/connect.ts`) and for shipping a REDnode app (`rednode/`) |
+| REDnode and the Shadow Box | See in Game: the doll or an NPC drawn by the game; N0's live check |
 | EDGEdeck | Deploying test mods to the game |
 | EDGEbuilder | The Library's shared rules (draft 8 adds `character`); placing an NPC in a scene later (its `npc` kind, not asked yet) |
+| EDGEweb | The dashboard, the wiki, the nightly script runs, the shared rules for every tool |
 
 ## Requests
 
@@ -33,21 +87,22 @@ EDGEnpc is the EDGE character designer for Cyberpunk 2077: a VS Code extension (
 
 ## Conventions
 
-The same as the sibling repos (EDGEfab's, EDGEmat's and REDcode's CLAUDE.md): read EDGEfab's for the full text of each shared rule.
+The same as the sibling repos (EDGEfab's, EDGEmat's and REDcode's CLAUDE.md, and EDGEweb's shared rules): read EDGEfab's for the full text of each shared rule.
 
 - Commit straight to `main` in small commits and push; plain, short sentences; tables for facts; mark anything unverified.
 - **Writing files on this PC** (REDnode's CLAUDE.md, "Writing files on this PC"): Write and Edit, never a Bash heredoc, `node -e`, `python -c` or `sed`; a script longer than one line goes in a file. Files are LF (`.gitattributes`). Read the diff before committing.
+- **A script never clears a folder it did not make** (EDGEweb's shared rule, 2026-12-26): only one made in the same run, or carrying the script's own mark file (as `tools/test/npc-test-project.cjs` does). The game folder, its October copy and EDGEdeck's library are only ever read.
 - **Git identity:** per repo, `CyberbuildsAI` with `340969962+CyberbuildsAI@users.noreply.github.com`. Never the global identity.
 - **Never commit game files**, WolvenKit binaries, or data extracted from the game. Paths, counts and a few example values in docs are fine.
 - **License boundary:** MIT. REDbridge (GPL-3.0) only as a separate process; never WolvenKit code. Study other mods, never copy their code or data.
-- **Do not change other EDGE repos from here**; needs go to them as issues labelled `request`, with the shape that would work.
+- **Do not change other EDGE repos from here**; needs go to them as issues labelled `request`, with the shape that would work. The sessions that own them take a message (`SendMessage`).
 - **The mission decides UI questions:** modding for everyone, especially non-coders; plain words first, raw values a click away. Every feature ships in the UI and the MCP server together. No network calls or telemetry: EDGEnpc calls no AI service.
 - Keep `extensions/edgenpc/src/core` free of VS Code imports; the MCP server bundles it.
 - **House style** is the HUD look from REDnode's design doc; editor pictures wear the REDnode HUD theme (EDGEweb's CLAUDE.md).
-- **Docs site:** `docs/` through `.github/workflows/pages.yml`; every page in `nav` in `docs/_config.yml`. Brand images from `tools/brand/render.ps1`; record every tool install in `docs/dev-setup.md`.
-- **Tests:** `docs/testing.md` lists every test with steps, expected results and each run; its **At a glance** table is kept current. Stop after each stage for the owner's test. In-game test archives go in a test project's `tests` folder, never `packed`.
-- **Current Tests and the dashboard** (EDGEweb's CLAUDE.md, "Current Tests pages" and "Dashboard"): EDGEnpc's own private page, "Current Tests: EDGEnpc", https://claude.ai/artifact/1PWsMbPy5gmsvbqJMBZ1qC (slug `0324c515-f781-49e8-9864-97316637414b`, made 2026-12-26 from EDGEfab's page: tests in the `S` array, its part `id="edgenpc"`, each sitting by its ref, Pass, Fail and Notes saved as `feedback/<tester id>`, read with `db_list` collection `feedback`; republish from the live page, keeping its `db` and `user` capabilities). Its address is `currentTests` in EDGEnpc's object in EDGEweb's `docs/assets/dashboard/status.js`, kept in the same piece of work as any status change. Refs are `NP<n>` (`ownerSeq` holds the last).
+- **Docs site:** `docs/` through `.github/workflows/pages.yml` (Pages on, from GitHub Actions); every page in `nav` in `docs/_config.yml`. Brand images from `tools/brand/render.ps1`, then copy `docs/assets/brand/icon.png` and `tools/brand/activity.svg` into `extensions/edgenpc/images/`; record every tool install in `docs/dev-setup.md`.
+- **Tests:** `docs/testing.md` lists every test with steps, expected results and each run; its **At a glance** table is kept current. Stop after each stage for the owner's test. In-game test archives go in a test project's `tests` folder, never `packed`. The owner tests in the F5 window.
+- **Current Tests and the dashboard** (EDGEweb's CLAUDE.md, "Current Tests pages" and "Dashboard"): EDGEnpc's own private page, "Current Tests: EDGEnpc", https://claude.ai/artifact/1PWsMbPy5gmsvbqJMBZ1qC (slug `0324c515-f781-49e8-9864-97316637414b`, made 2026-12-26 from EDGEfab's page: tests in the `S` array, its part `id="edgenpc"`, each sitting by its ref, Pass, Fail and Notes saved as `feedback/<tester id>`, read with `db_list` collection `feedback`; a passed test comes off; republish from the live page, keeping its `db` and `user` capabilities). Its address is `currentTests` in EDGEnpc's object in EDGEweb's `docs/assets/dashboard/status.js`, kept in the same piece of work as any status change (edit only EDGEnpc's object, by a small script that rewrites the file as `head + " " + JSON.stringify(j, null, 1) + ";\n"`; `nextRelease.state` is one of ready, gated, building, nothing gathered, no release planned). Refs are `NP<n>` (`ownerSeq` holds the last, 2 on 2026-12-28); a hand test waiting on the owner names its ref.
 - **Changelog:** `docs/changelog.md`, a line under **Unreleased** for each change a modder would notice, in the same commit. Nexus summary blocks as EDGEfab's (EDGEfab #8).
-- **Release gate (the owner's rule):** no release until every test for the builds since the last release has passed; a release runs only when the owner asks. README's status line and badge name the version first (`tools/release/readme-check.mjs`, REDnode's, copied unchanged). The wiki is brought up to the version right after (EDGEfab #9's rule).
+- **Release gate (the owner's rule):** no release until every test for the builds since the last release has passed; a release runs only when the owner asks. README's status line and badge name the version first (`tools/release/readme-check.mjs`, REDnode's, copied unchanged). The wiki is written with the first release and brought up to each version right after (EDGEfab #9's rule); never before a release.
 - **Nexus:** nothing about a paid service on Nexus (EDGEnpc has none). The page is the owner's to make; `nexus/` is set up when it exists.
 - **The Shadow Box client** (`src/shadowBox/shadowBox.ts`) is EDGEfab's file: change it there first, then copy it again unchanged.

@@ -30,10 +30,12 @@ clicking a character opens its Character tab, which already shows everything abo
 |---|---|
 | The repo and its scaffolding (copied from EDGEfab's: release, pages, brand, Nexus and release tools) | Built 2026-12-25 |
 | The Character Designer's code moved (core, the Character tab, `npc_*` MCP tools, the check) | Built 2026-12-25; part A 150 of 150 with the game's files |
-| The four views | Built 2026-12-25; to test in VS Code |
-| Part B of CDa to CDd on EDGEnpc's build | Next, by EDGEweb's script |
-| A Current Tests page and a dashboard entry of its own | Next |
-| EDGEbuilder's shared Library rules: draft 8's `character` kind says "by EDGEfab"; ask for "by EDGEnpc" | Next |
+| The four views, with Search and Filter by the owner's rules | Built 2026-12-25 and 26; the Views test (11 steps) waits for EDGEweb's script |
+| Part B of CDa to CDd on EDGEnpc's build | Waits for EDGEweb's script (36 steps, with CDc's three new ones); passed on EDGEfab's branch, the owner's Looks passed 2026-12-26 |
+| A Current Tests page and a dashboard entry of its own | Done 2026-12-25 and 26 |
+| EDGEbuilder's shared Library rules: draft 8's `character` kind says "by EDGEfab"; ask for "by EDGEnpc" | Asked as EDGEbuilder #19 (2026-12-25), open |
+| Connect an Assistant on EDGEfx's pattern | Built 2026-12-26; NP2 (3 steps) the owner's |
+| Handed over to a new session | 2026-12-28: CLAUDE.md, "Start here" |
 | First release | After its tests, at the owner's word |
 
 ## People here, things in EDGEfab (decided 2026-12-25)
