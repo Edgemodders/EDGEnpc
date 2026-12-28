@@ -77,19 +77,33 @@ The full list, with what each fact rests on, is in [Tests, N0](testing.md#n0-the
 | Is the customization system there outside the mirror's menu? | **Yes.** It answers in the world, and says V has the customization component. Its option lists are empty until an edit is started |
 | Does the mirror edit V? | **No.** The game's scripts dress a preview puppet, edit that, then keep or discard the result. V changes only when it is kept |
 | Can face shapes be set directly on a body? | **Not from script.** The morph components have no script functions. The way in is the system's own option calls |
-| Can the calls work on a stand-in in the world? | **Not known yet.** Another project's notes say yes, on a stand-in with the customization components, but through native code of its own: the game's call that takes the target asks for a `PlayerPuppet`. A trial has to show what REDnode can do |
+| Can the calls work on a stand-in in the world? | **Not from REDnode as it is** (ND0, below). Another project's notes say yes, on a stand-in with the customization components, but through native code of its own: the game's call that takes the target asks for a `PlayerPuppet` |
 | A close-up camera? | **Yes, already built.** The Shadow Box has its own camera, down to 0.05 m, moved with `shadow_box__look`. The mirror's own camera places work only inside its menu |
 
-### ND's shape, proposed (waits on the owner's word)
+### ND's shape (agreed by the owner, 2026-12-28)
 
 A stand-in is edited, never V. This replaces "live on V" in the table above.
 
-| Part | What | Rests on |
+| Part | What | State |
 |---|---|---|
-| **ND0 The trial** (first, small) | On a throwaway save: spawn a stand-in in the Shadow Box, start an edit on it, change the hair, then one face shape, then discard, and check V and the save are as before. `FinalizeState` and `ReFinalizeState` (which keep a change) are never called | The owner's yes: it spawns and calls changes |
-| **NDa The exact result** | See in Game shows the built NPC in the Shadow Box, its face baked, from a preview project swapped in with REDnode | Known parts: EF16 showed the built NPC in the game, and EDGEfab previews props this way. Does not depend on ND0 |
-| **NDb Live editing** | Each change on the Character tab shows on the stand-in at once; clothes by REDnode's equip | ND0 passing. If it fails, NDa is what ND ships |
-| **NDc Camera to the feature** | Editing eyes, hair, nails or shoes moves the Shadow Box's view there | `shadow_box__look`, as it is |
+| **ND0 The trial** | A stand-in in the Shadow Box, its hair and one face shape changed, then discarded | **Run 2026-12-28: stopped at the first call.** The stand-in shows, but the edit can't be started on it from REDnode ([Tests, ND0](testing.md#nd0-the-trial-on-a-stand-in)) |
+| **NDa The exact result** | See in Game shows the built NPC in the Shadow Box, its face baked, from a preview project swapped in with REDnode | Next. EF16 showed the built NPC in the game, and EDGEfab previews props this way. Does not depend on ND0 |
+| **NDb Live editing** | Each change on the Character tab shows on the stand-in at once; clothes by REDnode's equip | Waits on a way past ND0's stop, below |
+| **NDc Camera to the feature** | Editing eyes, hair, nails or shoes moves the Shadow Box's view there | With NDa. The view gets there (ND0); the lamp is too bright up close and needs turning down |
+
+**Why ND0 stopped.** `SetCustomizationOptionsResource` asks for a `PlayerPuppet`. Every third-person template of V read
+is an `NPCPuppet`, the one the mirror uses included: the game's own menu passes it in native code, which has no such
+check. The only `PlayerPuppet` template read with the creator's parts is the first-person `player_menu_fpp.ent`. It was
+not spawned: when a `PlayerPuppet` attaches, the game's scripts tell every game system that the player attached and set
+a quest fact, so it could change V.
+
+**Ways to NDb, for the owner to choose:**
+
+| Way | For | Against |
+|---|---|---|
+| **Ask REDnode** for one call that sets a stand-in with the customization component as the target (recommended) | Keeps the Shadow Box and V untouched. Another project does it with native code of its own | REDnode's work, and not proven here |
+| Drive the game's own creator screen | Its puppet and camera are the game's | Takes over the screen, and one wrong press keeps the look on V |
+| Leave live editing out | Nothing to build | A design is seen only as a built NPC |
 
 ## Open with the owner
 - REDcode #60, the character stage in REDcode's 3D view (filed by this session as EDGEfab's): the doll moves onto it

@@ -18,7 +18,8 @@ Part A of every stage is `node scripts/character-check.mjs` in `extensions/edgen
 
 | Test | Kind | Phase | Last run | Result |
 |---|---|---|---|---|
-| [N0: The live check](#n0-the-live-check) | In the running game, by Claude, reads only | N0 | 2026-12-28 | **Done**: the game's customization system answers outside the mirror's menu. Whether it can edit a stand-in is not tested (ND0, at the owner's word) |
+| [ND0: The trial on a stand-in](#nd0-the-trial-on-a-stand-in) | In the running game, by Claude, on a throwaway save | ND | 2026-12-28 | **Stopped at step 4**: the stand-in shows in the Shadow Box, but REDnode can't make it the edit's target (the game's call asks for a `PlayerPuppet`). No option was changed, on it or on V |
+| [N0: The live check](#n0-the-live-check) | In the running game, by Claude, reads only | N0 | 2026-12-28 | **Done**: the game's customization system answers outside the mirror's menu |
 | [Connect an Assistant](#connect-an-assistant) | Offline (unit tests, a scratch home and stand-in commands); in VS Code by the owner | EDGEnpc | 2026-12-26 | Part A **pass** (4 tests). Part B **not run** (3 steps, the owner's: they write the real settings) |
 | [Views: The four views, Search and Filter](#views-the-four-views-search-and-filter) | In VS Code, by EDGEweb's script or the owner | EDGEnpc | 2026-12-28 | **Partly run** (EDGEweb by script on `5868509`: steps 1 to 8 as expected; 9 to 11 not, fixed, to run again) |
 | [CDd: Into the game as an NPC](#cdd-into-the-game-as-an-npc) | Offline by Claude (a scratch Desk, Library and projects, the MCP server, REDbridge reads); VS Code steps by script or the owner; the game by the owner | CD (Character Designer), branch `character` | 2026-12-28 | Part A **pass** (78 checks, 150 with the game's files, with the face bake since run 2). Part B **pass** (EDGEweb by script on EDGEnpc's `5868509`: all 7, step 7's words brought up to EDGEnpc's own view). Part C **pass** (2026-12-25, EF16: steps 3 and 4 after two fixes found in the sitting, the face's visual controller and the scanner's name) |
@@ -54,13 +55,35 @@ camera places (`UI_Eyes`, `UI_Hairs`, `UI_Lips`, `UI_FingerNails` and others) be
 - After an edit, the system can keep the stand-in as its target, and the game's mirror then opens empty until it is
   reset. ND has to put this back.
 
-**Not tested:** whether a change shows on a stand-in, or on V, outside the menu; whether REDnode can pass a stand-in
-where a `PlayerPuppet` is asked for; whether keeping a change saves the game. The first two need calls that change
-things, so they wait for the owner (ND0 in [the plan](plan.md)).
+**Not tested:** whether a change shows on a stand-in, or on V, outside the menu; whether keeping a change saves the
+game. Whether REDnode can pass a stand-in where a `PlayerPuppet` is asked for: no, [ND0](#nd0-the-trial-on-a-stand-in).
 
 | Run | Result |
 |---|---|
 | 2026-12-28, by Claude, reads only | **Done.** The system answers outside the menu; whether a stand-in can be edited is for ND0 |
+
+## ND0: The trial on a stand-in
+
+Can the game's option calls edit a stand-in, with V left alone? **Before:** the game running with REDnode, a throwaway
+save loaded, a test session allowed in the game. `FinalizeState` and `ReFinalizeState` are never called.
+
+| # | Do | Should see | Seen, 2026-12-28 (REDnode 0.105.1, a female V) |
+|---|---|---|---|
+| 1 | Show `Character.TPP_Player_Cutscene_Female` in the Shadow Box, time running | A copy of V | **As expected**: V's face, hair and clothes; no crash |
+| 2 | `shadow_box__look` at 0.75 m, height 1.62 (front is around 90) | The head, close | **As expected**, but the lamp is too bright up close, and V's hat hides the eyes |
+| 3 | `HasCharacterCustomizationComponent` on the copy | true | true |
+| 4 | `SetCustomizationOptionsResource` with the copy | Accepted | **Refused by REDnode**: "expected PlayerPuppet, got NPCPuppet". The game was not called |
+| 5 | Start an edit, change the hair, one face shape, then discard | Each change on the copy | **Not run**: without a target it isn't known whose body a change would go to |
+| 6 | Close the box; check V | As before | The box and copy gone, no edit in progress on the system, no save folder added or removed and no save file changed |
+
+**Read after step 4** (REDbridge): `player_wa_tpp.ent` (the mirror's own puppet), the cutscene copy and the reflection
+copy are all `NPCPuppet`. `player_menu_fpp.ent` is a `PlayerPuppet` with the creator's controllers. It was left alone on
+purpose: `PlayerPuppet.OnGameAttached` tells every game system that the player attached and sets the fact
+`game_was_loaded`.
+
+| Run | Result |
+|---|---|
+| 2026-12-28, by Claude | **Stopped at step 4.** Live editing on a stand-in needs a call REDnode doesn't have. What next: [the plan](plan.md) |
 
 ## Connect an Assistant
 
