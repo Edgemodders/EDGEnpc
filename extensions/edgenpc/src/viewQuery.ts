@@ -20,10 +20,17 @@ const StopWords = new Set(["the", "and", "with", "for", "from", "its", "has", "a
 export class ViewQuery {
   filter: TreeFilter | undefined;
   search: { text: string; words: string[] } | undefined;
+  /** One more each time a filter or search comes on with neither on, or the last of them goes (openRows.ts). */
+  turns = 0;
   private tree: vscode.TreeView<unknown> | undefined;
 
   /** `key` names the context keys (edgenpc.<key>Filtered, edgenpc.<key>Searched); `what` the rows, in plain words. */
   constructor(private readonly key: string, private readonly what: string, private readonly changed: () => void) {}
+
+  /** Whether a filter or a search is on. */
+  get querying(): boolean {
+    return !!this.filter || !!this.search;
+  }
 
   attach<T>(tree: vscode.TreeView<T>): void {
     this.tree = tree as vscode.TreeView<unknown>;
@@ -40,7 +47,9 @@ export class ViewQuery {
   }
 
   setFilter(pattern?: string): void {
+    const was = this.querying;
     this.filter = pattern?.trim() ? compileFilter(pattern) : undefined;
+    if (this.querying !== was) this.turns++;
     void this.contexts();
     this.changed();
   }
@@ -55,7 +64,9 @@ export class ViewQuery {
     // the letters and digits between anything else, so quotes, brackets, - and . never stay in one (review round 5:
     // "neon sign" typed in quotes found nothing).
     const words = (text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const was = this.querying;
     this.search = words.length ? { text: text!.trim(), words } : undefined;
+    if (this.querying !== was) this.turns++;
     void this.contexts();
     this.changed();
   }
@@ -88,8 +99,8 @@ export class ViewQuery {
   }
 
   /**
-   * The header's mark, `shown` of `total` rows: both states at once. Call after each change of what is listed.
-   * Cleared when neither is on. It is the view's description, beside its title in the header: unlike a message, it
+   * The header's mark, `shown` of `total` (what the view is about, characters or clothes, not its folders): both states
+   * at once. Call after each change of what is listed. Cleared when neither is on. It is the view's description, beside its title in the header: unlike a message, it
    * doesn't hide the view's welcome buttons when nothing is listed, so the mark stays while the state does (review
    * round 4: an empty Desk with a filter on showed no mark).
    */
@@ -126,49 +137,5 @@ export class ViewQuery {
   private async contexts(): Promise<void> {
     await vscode.commands.executeCommand("setContext", `edgenpc.${this.key}Filtered`, !!this.filter);
     await vscode.commands.executeCommand("setContext", `edgenpc.${this.key}Searched`, !!this.search);
-  }
-}
-
-/**
- * Which rows the modder opened or closed, kept by the view itself: VS Code forgets a row's state once a filter or a
- * search has hidden it, so a folder that was open came back folded after Clear the Filter (EDGEfx's finding, its
- * efccda6). The owner's rule for every tool (2026-12-25, through EDGEweb): "a row you fold while filtering stays folded,
- * even if you change the filter's words or clear it, until you start a new filter that finds something inside it."
- * So every open and fold is kept (`open`, what Clear gives back), and those made while a filter or search is on are kept
- * apart too (`now`), only until both are off: under a filter or search a row is as it was set since that one came on,
- * else as the view opens it (a new filter opens a row it finds something in, even one folded before). `key` names a
- * row; undefined for rows that don't open.
- */
-export class OpenRows<T> {
-  private readonly open = new Map<string, boolean>();
-  /** Opens and folds made since the current filter or search came on; emptied when both are off. */
-  private readonly now = new Map<string, boolean>();
-
-  constructor(private readonly key: (row: T) => string | undefined, private readonly querying: () => boolean) {}
-
-  /** Listens to a tree's expand and collapse; answers what to dispose. */
-  watch(tree: vscode.TreeView<T>): vscode.Disposable[] {
-    return [tree.onDidExpandElement((e) => this.set(e.element, true)), tree.onDidCollapseElement((e) => this.set(e.element, false))];
-  }
-
-  private set(row: T, open: boolean): void {
-    const k = this.key(row);
-    if (k === undefined) return;
-    this.open.set(k, open);
-    if (this.querying()) this.now.set(k, open);
-    else this.now.clear();
-  }
-
-  /** A row's state: under a filter or search, as set since it came on, else `fallback`; without one, as left, else `fallback`. */
-  state(row: T, fallback: vscode.TreeItemCollapsibleState): vscode.TreeItemCollapsibleState {
-    const k = this.key(row);
-    const C = vscode.TreeItemCollapsibleState;
-    if (this.querying()) {
-      const since = k === undefined ? undefined : this.now.get(k);
-      return since === undefined ? fallback : since ? C.Expanded : C.Collapsed;
-    }
-    this.now.clear();
-    const was = k === undefined ? undefined : this.open.get(k);
-    return was === undefined ? fallback : was ? C.Expanded : C.Collapsed;
   }
 }

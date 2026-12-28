@@ -20,7 +20,7 @@ declare const __VERSION__: string;
 
 const RedcodeId = "edgemodders.redcode-cyberpunk";
 
-/** The EDGE tools' button states (media/buttons.css, EDGEfx's, as the Pictures tab reads it). Read once; missing leaves the buttons plain. */
+/** The EDGE tools' button states (media/buttons.css, EDGEfx's file, unchanged). Read once; missing leaves the buttons plain, so test/media.test.ts checks it is there. */
 let buttonsCss: string | undefined;
 function buttons(): string {
   if (buttonsCss === undefined) {
@@ -558,14 +558,14 @@ class CharacterTab {
   h1 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
   .spacer { flex: 1; }
   button { font: inherit; border: 1px solid transparent; padding: 6px 14px; cursor: pointer; border-radius: 2px; color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
-  button:hover:not(:disabled) { background: var(--vscode-button-hoverBackground); }
+  /* Pointed at and pressed are media/buttons.css's alone: a hover fill here from the theme's main button (yellow in the
+     HUD theme) sat behind the pale words of the slots, the items and the arrows, which could not be read. */
   button.secondary { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
-  button.secondary:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground); }
   button:disabled { opacity: .5; cursor: default; }
   button:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
   .gender { display: inline-flex; border: 1px solid var(--line); border-radius: 2px; }
   .gender button { border-radius: 0; color: var(--vscode-foreground); background: transparent; padding: 5px 16px; }
-  .gender button[aria-pressed="true"] { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+  .gender button[aria-pressed="true"], .gender button[aria-pressed="true"]:hover:not(:disabled) { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
   .layout { display: grid; grid-template-columns: minmax(320px, 1.5fr) minmax(220px, .9fr) minmax(300px, 1.4fr); gap: 22px; align-items: start; max-width: 1400px; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   .tools .count { color: var(--muted); font-size: .9em; }
@@ -676,16 +676,18 @@ class CharacterTab {
     if (busy) status.append(el("span", "spinner"), el("span", "", state.busy));
     else if (state.error) status.append(el("span", "error", state.error));
     else if (state.note) status.append(el("span", "", state.note));
+    // Both sides are drawn again whole: keep the page where it was scrolled to, set back only once all of it is there
+    // (halfway the page is shorter, and the browser moves it up to fit).
+    const top = window.scrollY;
     renderCreator(busy);
     renderWardrobe(busy);
+    window.scrollTo(0, top);
   }
 
   // A choice's words in a list: "05" or "02 · Warm ivory".
   const said = (c) => (c.words && c.words !== c.label ? c.label + " \\u00b7 " + c.words : c.label);
   function renderCreator(busy) {
     const box = $("creator");
-    // Keep the page's scroll where it was while the list is drawn again.
-    const top = window.scrollY;
     box.textContent = "";
     const c = state.creator;
     if (!c) {
@@ -746,7 +748,6 @@ class CharacterTab {
         box.append(row);
       }
     }
-    window.scrollTo(0, top);
   }
   $("female").onclick = () => vscode.postMessage({ type: "gender", gender: "female" });
   $("male").onclick = () => vscode.postMessage({ type: "gender", gender: "male" });
@@ -775,6 +776,7 @@ class CharacterTab {
     const w = state.wardrobe;
     const focused = document.activeElement && document.activeElement.id === "itemsearch";
     box.textContent = "";
+    let settle;
     if (!w) {
       const p = el("p", "later", "Every clothing slot the game has goes here, each item by its icon and name. The game's clothes are read from its files once on this PC.");
       const read = el("button", "secondary", "Read Clothes");
@@ -853,10 +855,14 @@ class CharacterTab {
       }
       picker.append(searchbox, grid, more);
       box.append(picker);
-      // The tab is drawn again on every change (an item put on, icons arriving): keep where the list was scrolled to.
-      if (gridScroll.slot === s.id) grid.scrollTop = gridScroll.top;
-      if (focused) { search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
+      // The tab is drawn again on every change (an item put on, icons arriving): keep where the list was scrolled to,
+      // once every slot is back (render says why).
+      settle = () => {
+        if (gridScroll.slot === s.id) grid.scrollTop = gridScroll.top;
+        if (focused) { search.focus({ preventScroll: true }); search.setSelectionRange(search.value.length, search.value.length); }
+      };
     }
+    if (settle) settle();
   }
   window.addEventListener("message", (e) => {
     const m = e.data;

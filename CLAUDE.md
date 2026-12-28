@@ -15,7 +15,7 @@ EDGEnpc was built by the session that made EDGEfab's Character Designer (2026-12
 
 | What | Waits on | Where |
 |---|---|---|
-| CDa to CDd part B again on EDGEnpc's own build (36 steps) and the Views test (11 steps) | EDGEweb's nightly script run, build `f549a89` or newer; the owner starts each night's run | docs/testing.md; dashboard hand tests `waits: script` |
+| The Views test's steps 9 to 11 and CDc's steps 12 and 13 (the rest of the 47 steps ran as expected on `5868509`, 2026-12-28; these are its findings, fixed the same day) | EDGEweb's next script run; the owner starts each night's run | docs/testing.md; dashboard hand tests `waits: script` |
 | NP2: Connect EDGEnpc to Claude Code (3 steps) | The owner, in VS Code through F5 (it writes their real Claude Code settings) | Current Tests page `#NP2`; docs/testing.md "Connect an Assistant" |
 | N0 the live check | The owner at the PC with the game running and a save loaded (they said they would) | docs/plan.md, "Seeing a design while it is made" |
 | EDGEbuilder #19 (the `character` kind is EDGEnpc's in the Library's shared rules) | EDGEbuilder's session | The first release waits for it |

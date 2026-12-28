@@ -499,7 +499,7 @@
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "node scripts/character-check.mjs",
-    "test": "node --test test/connect.test.ts"
+    "test": "node --test test/connect.test.ts test/openRows.test.ts test/media.test.ts"
   },
   "devDependencies": {
     "@edgemodders/edgemat-core": "~0.5.0",
