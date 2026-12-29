@@ -66,7 +66,10 @@ export function registerClothingMods(context: vscode.ExtensionContext, deps: Clo
       const mod = clothingModOf(item);
       if (!mod) return;
       const more = await ask(`EDGEnpc: Refits for ${mod.name}`, "One or more refit downloads");
-      if (more) await read([...mod.sources, ...more.filter((f) => !mod.sources.includes(f))]);
+      const now = more && (await read([...mod.sources, ...more.filter((f) => !mod.sources.includes(f))]));
+      if (!now) return;
+      const added = now.refits.map((r) => r.body).filter((body) => !mod.refits.some((r) => r.body === body));
+      void vscode.window.showInformationMessage(added.length ? `EDGEnpc: ${mod.name} now fits ${added.join(", ")} too.` : `EDGEnpc: no new body for ${mod.name} was found in what you added.`);
     }),
     vscode.commands.registerCommand("edgenpc.readModAgain", async (item: unknown) => {
       const mod = clothingModOf(item);

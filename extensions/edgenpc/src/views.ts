@@ -7,6 +7,7 @@
 // edgemat-core's item search), as every EDGE tool's views do (viewQuery.ts). A row folded by hand stays folded.
 
 import * as fs from "node:fs";
+import * as path from "node:path";
 import * as vscode from "vscode";
 import {
   choicesOf, clothesOf, clothingModChanged, changedControls, describeCharacter, findItem, keptCreator, keptWardrobe, libraryAssets, libraryFolder, libraryRoot, listCharacters,
@@ -399,7 +400,10 @@ export class GameAssetsView implements vscode.TreeDataProvider<GameNode> {
         const { mod } = node;
         const state = modState(mod);
         const t = folding(this.open, node as GameNode, mod.name);
-        t.description = [`${mod.pieces.length} piece${mod.pieces.length === 1 ? "" : "s"}`, state].filter(Boolean).join(" · ");
+        // Two rows with one name, such as a download and its unpacked folder: each says which it is.
+        const twin = this.kept().some((m) => m.id !== mod.id && m.name.toLowerCase() === mod.name.toLowerCase());
+        const from = twin ? (/\.(zip|7z|rar|archive)$/i.exec(mod.sources[0])?.[0].toLowerCase() ?? "folder") + ` in ${path.basename(path.dirname(mod.sources[0])) || path.dirname(mod.sources[0])}` : undefined;
+        t.description = [`${mod.pieces.length} piece${mod.pieces.length === 1 ? "" : "s"}`, from, state].filter(Boolean).join(" · ");
         t.iconPath = new vscode.ThemeIcon(state ? "warning" : "package");
         t.contextValue = "clothingmod";
         t.tooltip = [mod.name, ...mod.sources, `${megabytes(mod.archives.reduce((n, a) => n + a.bytes, 0))} in its archives`, mod.refits.length ? `Fits: ${mod.refits.map((r) => r.body).join(", ")}` : "", state ? `This mod is ${state}: right-click, Read Again.` : ""].filter(Boolean).join("\n");
