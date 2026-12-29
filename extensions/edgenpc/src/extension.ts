@@ -36,8 +36,8 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(deskTree, projectTree, libraryTree, gameTree, ...desk.open.watch(deskTree), ...library.open.watch(libraryTree), ...game.open.watch(gameTree));
   library.refresh();
 
-  // Search and Filter, as every EDGE tool's views have them: Filter on all four (its funnel filled while on, with the
-  // same command), Search on Game Assets (the clothes by loose words).
+  // Search and Filter, as every EDGE tool's views have them: Filter on all four, Search on Game Assets (the clothes by
+  // loose words). Each button is filled while it is on, a second command (filterOn, searchOn) that asks the same.
   const queries = { desk: desk.query, project: project.query, library: library.query, gameAssets: game.query };
   for (const [key, q] of Object.entries(queries)) {
     context.subscriptions.push(
@@ -46,8 +46,10 @@ export function activate(context: vscode.ExtensionContext): void {
       vscode.commands.registerCommand(`edgenpc.${key}.clearFilter`, () => q.setFilter()),
     );
   }
+  const searchClothes = () => game.query.askSearch("Loose words for the game's clothes: a name, a part of one, a kind (leather jacket, boots, aviator)");
   context.subscriptions.push(
-    vscode.commands.registerCommand("edgenpc.gameAssets.search", () => game.query.askSearch("Loose words for the game's clothes: a name, a part of one, a kind (leather jacket, boots, aviator)")),
+    vscode.commands.registerCommand("edgenpc.gameAssets.search", searchClothes),
+    vscode.commands.registerCommand("edgenpc.gameAssets.searchOn", searchClothes),
     vscode.commands.registerCommand("edgenpc.gameAssets.clearSearch", () => game.query.setSearch()),
   );
 

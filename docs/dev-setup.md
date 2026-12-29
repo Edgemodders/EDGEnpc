@@ -47,6 +47,8 @@ F5 in VS Code: **Run EDGEnpc (scratch Desk)** runs it on a scratch Desk and Libr
 
 **From EDGEfab.** A few small helpers came from EDGEfab's core into `src/core/common` (settings, Library, project paths, game file reading, pixels). The Shadow Box's PC client is `src/shadowBox/shadowBox.ts`, copied unchanged from EDGEfab's `packages/shadow-box/client`: change it there, then copy it again.
 
+**From EDGEweb.** `media/edge-search-filled.ttf`, the filled magnifier shown while a search is on, copied unchanged from EDGEweb's `tools/icons` (2026-12-28; VS Code has none of its own).
+
 ## 4. Brand
 
 `powershell -File tools/brand/render.ps1` renders the banner, the social and Nexus images, the icon and the badges from `tools/brand/`. Copy `docs/assets/brand/icon.png` and `tools/brand/activity.svg` into `extensions/edgenpc/images/` after a change.

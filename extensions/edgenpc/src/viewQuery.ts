@@ -4,7 +4,7 @@
 //   Filter... ($(filter))  narrows what the view shows, in place, keeping its tree: exactly what was typed, in a row's
 //                           name or path, every word required in any order (or a pattern with * and ?). It never adds
 //                           rows, and stays on, marked in the header, until Clear the Filter. Every browsing view has it.
-//   Search... ($(search))  decides what the view shows: loose words, partial names and meanings, over more than names
+//   Search... ($(search), filled while on by EDGEweb's edge-search-filled.ttf)  decides what the view shows: loose words, partial names and meanings, over more than names
 //                           (only a view with more than names to search has it). Its hits stay until Clear the Search,
 //                           and Filter narrows them.
 //

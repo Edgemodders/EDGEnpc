@@ -37,6 +37,15 @@
     "onCommand:edgenpc.connectAssistant"
   ],
   "contributes": {
+    "icons": {
+      "edgenpc-search-filled": {
+        "description": "A search is on",
+        "default": {
+          "fontPath": "./media/edge-search-filled.ttf",
+          "fontCharacter": "\\E001"
+        }
+      }
+    },
     "viewsContainers": {
       "activitybar": [
         {
@@ -245,6 +254,12 @@
         "icon": "$(search)"
       },
       {
+        "command": "edgenpc.gameAssets.searchOn",
+        "title": "Search... (on)",
+        "category": "EDGEnpc",
+        "icon": "$(edgenpc-search-filled)"
+      },
+      {
         "command": "edgenpc.gameAssets.clearSearch",
         "title": "Clear the Search",
         "category": "EDGEnpc",
@@ -340,7 +355,12 @@
         },
         {
           "command": "edgenpc.gameAssets.search",
-          "when": "view == edgenpc.gameAssets",
+          "when": "view == edgenpc.gameAssets && !edgenpc.gameAssetsSearched",
+          "group": "navigation@4"
+        },
+        {
+          "command": "edgenpc.gameAssets.searchOn",
+          "when": "view == edgenpc.gameAssets && edgenpc.gameAssetsSearched",
           "group": "navigation@4"
         },
         {
@@ -485,6 +505,10 @@
         {
           "command": "edgenpc.gameAssets.clearFilter",
           "when": "edgenpc.gameAssetsFiltered"
+        },
+        {
+          "command": "edgenpc.gameAssets.searchOn",
+          "when": "false"
         },
         {
           "command": "edgenpc.gameAssets.clearSearch",
