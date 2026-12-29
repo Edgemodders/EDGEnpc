@@ -375,7 +375,7 @@ export class GameAssetsView implements vscode.TreeDataProvider<GameNode> {
       const named = piece.colors.filter((c) => this.query.passes([c.record, c.name]));
       return [
         ...(named.length ? named : piece.colors).map((c) => ({ kind: "item" as const, id: c.record, name: c.name ?? c.label })),
-        ...piece.refits.map((r) => line(`Fits ${r.body}`, "accessibility", megabytes(r.bytes), `The body as the mod names it: ${r.body}. ${r.files} file${r.files === 1 ? "" : "s"} of this piece ${r.files === 1 ? "is" : "are"} for it.`)),
+        ...piece.refits.map((r) => line(`Fits ${r.body}`, "person", megabytes(r.bytes), `The body as the mod names it: ${r.body}. ${r.files} file${r.files === 1 ? "" : "s"} of this piece ${r.files === 1 ? "is" : "are"} for it.`)),
         ...piece.notes.map((text) => ({ kind: "note" as const, text, tip: text })),
       ];
     }
