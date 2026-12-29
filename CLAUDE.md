@@ -15,11 +15,10 @@ EDGEnpc was built by the session that made EDGEfab's Character Designer (2026-12
 
 | What | Waits on | Where |
 |---|---|---|
-| The Views test's steps 9 to 11 and CDc's steps 12 and 13 (the rest of the 47 steps ran as expected on `5868509`, 2026-12-28; these are its findings, fixed the same day) | EDGEweb's next script run; the owner starts each night's run | docs/testing.md; dashboard hand tests `waits: script` |
+| The Views test's steps 9 to 12 (12, the filled magnifier, is new) and CDc's steps 12 and 13 (the rest of the 47 steps ran as expected on `5868509`, 2026-12-28; these are its findings, fixed the same day) | EDGEweb's next script run; the owner starts each night's run | docs/testing.md; dashboard hand tests `waits: script` |
 | NP2: Connect EDGEnpc to Claude Code (3 steps) | The owner, in VS Code through F5 (it writes their real Claude Code settings) | Current Tests page `#NP2`; docs/testing.md "Connect an Assistant" |
 | NDb, live editing: REDnode can't make a stand-in the edit's target (ND0). Never spawn a second `PlayerPuppet` to get round it: the game takes it for V | REDnode #80 (filed 2026-12-28 at the owner's word) | docs/plan.md, "ND's shape"; docs/testing.md, ND0 |
 | ND's part B: See in Game with the built NPC and the camera (NDa, NDc), built 2026-12-28, not yet seen in the game | The game running, with the owner's yes: it puts `edgenpc_preview.archive` in the game's mod folder through REDnode | docs/testing.md, "ND: See in Game" |
-| EDGEbuilder #19 (the `character` kind is EDGEnpc's in the Library's shared rules) | EDGEbuilder's session | The first release waits for it |
 | REDcode #60 (a character stage the doll can move onto) | REDcode's session | When built, the doll shows the design's parts and face; take it at once |
 | Questions put to the owner, unanswered | The owner | (1) Write EDGEweb's shared rules of 2026-12-25 and 26 into this file? (the folded-row rule; the filter's state above the rows; the folder guard; Filter on a page). They are followed already; EDGEweb says they go into this file only on the owner's word. (2) Draft the wiki pages now, unpublished, or at the release? (3) The order NA, NC, NB after NE? |
 | Two old test mods in EDGEdeck's library, `edgefab-cdd-character-npc-test` and `-2` (off, out of the game) | Removing them from the library once EDGEnpc has its own test project (`tools/test/npc-test-project.cjs`) | EDGEdeck's `edgedeck_remove` |
@@ -85,7 +84,7 @@ The owner starts the game with REDnode and loads a save. Claude Code reaches the
 | REDcode | #60 | A character stage in the 3D view another extension drives part by part (`openStage`, `setParts`, `setShapes`, `playClip`, `camera`, `onDidClose`): the doll with the design's parts and shapes on it | Open, filed 2026-12-21 for EDGEfab's Character Designer; moved to EDGEnpc's name 2026-12-25 (comment). The doll stays on `openAnimation` until then |
 | REDnode | #80 | One call that makes a stand-in with the customization component the target of the game's option calls: live editing (NDb) | Open, filed 2026-12-28 |
 | EDGEbuilder | #18 | The Library's shared rules, draft 8: the kind `character` | Closed 2026-12-24 (draft 8, `66d8c95`), written "by EDGEfab" |
-| EDGEbuilder | #19 | The `character` kind is EDGEnpc's: "by EDGEnpc", `by: "edgenpc"`, `madeBy` `edgenpc` | Open, filed 2026-12-25. EDGEnpc's first release waits for it |
+| EDGEbuilder | #19 | The `character` kind is EDGEnpc's: "by EDGEnpc", `by: "edgenpc"`, `madeBy` `edgenpc` | Closed 2026-12-29 (draft 9, `ee48824`): the shape unchanged, nothing to change here |
 
 ## Conventions
 
