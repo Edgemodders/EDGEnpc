@@ -9,7 +9,7 @@ EDGEnpc was built by the session that made EDGEfab's Character Designer (2026-12
 1. **Tell the other sessions you own EDGEnpc now.** List them with `ListAgents` and message by name: **EDGEweb** (the dashboard, the nightly script runs, the shared rules) and **EDGEfab** (the Shadow Box's home, the split of people and things). In EDGEweb's `docs/assets/dashboard/status.js`, set EDGEnpc's `sessions` to your session's name and its `checkedBy` to you and the date.
 2. **Read what is waiting** (the table below), then the Current Tests page's answers (`db_list`, collection `feedback`) and EDGEweb's results of the last nightly run, if any came.
 3. **Build and check before changing anything:** `npm install`, `npm run build`, `npm run typecheck`, then in `extensions/edgenpc`: `node scripts/character-check.mjs --bridge` (148, about 8 minutes; without `--bridge` the offline part), `node scripts/preview-check.mjs --bridge` (25, about a minute, side by side with it), `node scripts/mod-check.mjs --bridge` (30, about 45 seconds, beside them too) and `npm test` (12). Neither asks the running game anything.
-4. **Next work, in order:** ND's part B in the game (NDa and NDc are built, 2026-12-28), then NDb when REDnode #80 is built, then NE at the owner's word, then the first release at the owner's word.
+4. **Next work, in order (the owner, 2026-12-29):** the owner's tests when they are able to (ND's part B in the game, NP3, NP2), then NMc, modded clothes an NPC takes along (docs/plan.md, "NMc's shape", agreed), then NDb when REDnode #80 is built, then NE at the owner's word, then the first release at the owner's word.
 
 ### What is waiting (2026-12-28)
 

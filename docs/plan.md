@@ -134,10 +134,10 @@ CyberTrim itself stays GPL-3.0.
 | **NMb Trim a mod** | The checklist with the size before and after, many mods at once, a smaller copy saved; the original is never changed. Tools for assistants with it | Asked of EDGEdeck as [#22](https://github.com/Edgemodders/EDGEdeck/issues/22) (2026-12-29), with NMa's reader shared; here if EDGEdeck doesn't take it |
 | **NMc Modded clothes in the Wardrobe** | An NPC wears clothes picked from several mods, and only what it wears goes into the project with it | The owner's use case, 2026-12-29; its shape below. Until then this row said the mod is only named as a requirement |
 
-Order: NMb and NMc after ND's trial in the game, before NE. NMb must not drop a file that only another mod uses without a
+Order: the owner's tests first (ND's trial in the game, NP3, NP2), then NMc, then NE; NMb is EDGEdeck's to schedule. NMb must not drop a file that only another mod uses without a
 word. A few clothing mods with refits are needed as samples.
 
-**NMc's shape (proposed 2026-12-29, not built).** The owner: a modder makes an NPV by choosing clothes from various mods,
+**NMc's shape (agreed by the owner 2026-12-29, not built; it starts after the owner's tests: ND's trial in the game, NP3 and NP2).** The owner: a modder makes an NPV by choosing clothes from various mods,
 then adds it to a project with just the items it wears, and those go along in the project's mod.
 
 | Part | Proposed |
