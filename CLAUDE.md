@@ -15,7 +15,6 @@ EDGEnpc was built by the session that made EDGEfab's Character Designer (2026-12
 
 | What | Waits on | Where |
 |---|---|---|
-| The Views test's steps 9 to 12 (12, the filled magnifier, is new) and CDc's steps 12 and 13 (the rest of the 47 steps ran as expected on `5868509`, 2026-12-28; these are its findings, fixed the same day) | EDGEweb's next script run; the owner starts each night's run | docs/testing.md; dashboard hand tests `waits: script` |
 | NP2: Connect EDGEnpc to Claude Code (3 steps) | The owner, in VS Code through F5 (it writes their real Claude Code settings) | Current Tests page `#NP2`; docs/testing.md "Connect an Assistant" |
 | NDb, live editing: REDnode can't make a stand-in the edit's target (ND0). Never spawn a second `PlayerPuppet` to get round it: the game takes it for V | REDnode #80 (filed 2026-12-28 at the owner's word) | docs/plan.md, "ND's shape"; docs/testing.md, ND0 |
 | ND's part B: See in Game with the built NPC and the camera (NDa, NDc), built 2026-12-28, not yet seen in the game | The game running, with the owner's yes: it puts `edgenpc_preview.archive` in the game's mod folder through REDnode | docs/testing.md, "ND: See in Game" |
