@@ -132,10 +132,26 @@ CyberTrim itself stays GPL-3.0.
 |---|---|---|
 | **NMa Read a clothing mod** | A mod's pieces, colors, slots, sizes and refits, from a file, a folder or EDGEdeck's library | **Built 2026-12-29**, below. Reads through REDbridge (`archive.openMod`, `archive.extractFromMod`): no Python |
 | **NMb Trim a mod** | The checklist with the size before and after, many mods at once, a smaller copy saved; the original is never changed. Tools for assistants with it | Asked of EDGEdeck as [#22](https://github.com/Edgemodders/EDGEdeck/issues/22) (2026-12-29), with NMa's reader shared; here if EDGEdeck doesn't take it |
-| **NMc Modded clothes in the Wardrobe** | An NPC wears a mod's clothes | The mod is named as a requirement; its files are not copied into the modder's project |
+| **NMc Modded clothes in the Wardrobe** | An NPC wears clothes picked from several mods, and only what it wears goes into the project with it | The owner's use case, 2026-12-29; its shape below. Until then this row said the mod is only named as a requirement |
 
 Order: NMb and NMc after ND's trial in the game, before NE. NMb must not drop a file that only another mod uses without a
 word. A few clothing mods with refits are needed as samples.
+
+**NMc's shape (proposed 2026-12-29, not built).** The owner: a modder makes an NPV by choosing clothes from various mods,
+then adds it to a project with just the items it wears, and those go along in the project's mod.
+
+| Part | Proposed |
+|---|---|
+| Choosing | The mods added to Clothes from mods show in the Wardrobe, in their slots, beside the game's clothes: piece, then color. A character can wear pieces from several mods |
+| What is copied | At Add to Project, for each worn piece: its meshes for that color and the NPC's body, and the materials and textures they lead to. No other pieces, colors or refits, no item records, no factory. A color's share of one mesh file can't be split off, so such a file goes whole at first |
+| Where to | The project's own folder for that NPC, with the paths inside the files changed to match, so it never clashes with the mod itself when a player has that too |
+| `{body}` paths | Settled when the NPC is added: the file for its body is chosen then |
+| Whose work it is | Before copying: each mod's name and the pieces taken from it, and a plain reminder that sharing the result needs its author's permission. A credits file in the project lists the same |
+| Can't be told | A piece whose files can't all be followed is not copied half: it says what is missing |
+
+To find out first: whether a mod's cloth and physics parts work on an NPC, and materials ArchiveXL fills in by itself in
+the game, which a copy may need written out. Trimming (NMb) is still EDGEdeck's: that is what a player installs; this is
+what a modder's NPC takes along.
 
 **NMa as built** (test: [NMa](testing.html#nma-read-a-clothing-mod)):
 
