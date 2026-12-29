@@ -124,9 +124,9 @@ From [CyberTrim](https://github.com/ratstick/CyberTrim) by ratstick: a Python to
 pieces, colors, slots and body refits, and saves a smaller copy with the ones ticked. The owner offered to include it in
 EDGEnpc. Its code was read at `d071195`, not run.
 
-**Nothing is built until its author answers.** CyberTrim is GPL-3.0 and EDGEnpc is MIT, so its code, or a rewrite made
-from it, comes in only with the author's written permission to use it under MIT, with credit. The owner has written to
-them. Without it, CyberTrim could only be used as a separate program, as REDbridge is.
+**Its author said yes** (told by the owner, 2026-12-29): the code may be ported into EDGEnpc or EDGEdeck. CyberTrim is
+GPL-3.0 and both tools are MIT, so before ported code is published the author's own words, naming MIT, are linked here.
+The author is credited in the tool that uses it. CyberTrim itself stays GPL-3.0.
 
 | Proposed stage | What | Notes |
 |---|---|---|
