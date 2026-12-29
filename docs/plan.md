@@ -118,6 +118,26 @@ a quest fact, so it could change V.
 | Drive the game's own creator screen | Its puppet and camera are the game's | Takes over the screen, and one wrong press keeps the look on V |
 | Leave live editing out | Nothing to build | A design is seen only as a built NPC |
 
+## Clothes from mods (proposed 2026-12-29)
+
+From [CyberTrim](https://github.com/ratstick/CyberTrim) by ratstick: a Python tool that lists an ArchiveXL clothing mod's
+pieces, colors, slots and body refits, and saves a smaller copy with the ones ticked. The owner offered to include it in
+EDGEnpc. Its code was read at `d071195`, not run.
+
+**Nothing is built until its author answers.** CyberTrim is GPL-3.0 and EDGEnpc is MIT, so its code, or a rewrite made
+from it, comes in only with the author's written permission to use it under MIT, with credit. The owner has written to
+them. Without it, CyberTrim could only be used as a separate program, as REDbridge is.
+
+| Proposed stage | What | Notes |
+|---|---|---|
+| **NMa Read a clothing mod** | A mod's pieces, colors, slots, sizes and refits, from a file, a folder or EDGEdeck's library | Reads through REDbridge (`archive.openMod`, `archive.extractFromMod`): no Python |
+| **NMb Trim a mod** | The checklist with the size before and after, many mods at once, a smaller copy saved; the original is never changed. `npc_*` tools with it | Its home is open: here, or EDGEdeck with NMa's reader shared |
+| **NMc Modded clothes in the Wardrobe** | An NPC wears a mod's clothes | The mod is named as a requirement; its files are not copied into the modder's project |
+
+Order: after ND's trial in the game, before NE. To handle, found by reading CyberTrim's code and not tested: files that
+only another mod uses must not be dropped without a word; `$instances` written over several lines; refits chosen by
+`body=` conditions. A few clothing mods are needed as samples.
+
 ## Open with the owner
 - REDcode #60, the character stage in REDcode's 3D view (filed by this session as EDGEfab's): the doll moves onto it
   when REDcode builds it. The request moves to EDGEnpc's name.
