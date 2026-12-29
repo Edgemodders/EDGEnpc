@@ -85,6 +85,7 @@ The owner starts the game with REDnode and loads a save. Claude Code reaches the
 | REDnode | #80 | One call that makes a stand-in with the customization component the target of the game's option calls: live editing (NDb) | Open, filed 2026-12-28 |
 | EDGEbuilder | #18 | The Library's shared rules, draft 8: the kind `character` | Closed 2026-12-24 (draft 8, `66d8c95`), written "by EDGEfab" |
 | EDGEbuilder | #19 | The `character` kind is EDGEnpc's: "by EDGEnpc", `by: "edgenpc"`, `madeBy` `edgenpc` | Closed 2026-12-29 (draft 9, `ee48824`): the shape unchanged, nothing to change here |
+| EDGEdeck | #22 | Leaving out parts of a mod (clothing first): the plan's NMb, with NMa's reader shared | Open, filed 2026-12-29. Anything from CyberTrim's code waits for its author |
 
 ## Conventions
 

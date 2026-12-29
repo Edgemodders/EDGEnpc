@@ -131,7 +131,7 @@ them. Without it, CyberTrim could only be used as a separate program, as REDbrid
 | Proposed stage | What | Notes |
 |---|---|---|
 | **NMa Read a clothing mod** | A mod's pieces, colors, slots, sizes and refits, from a file, a folder or EDGEdeck's library | Reads through REDbridge (`archive.openMod`, `archive.extractFromMod`): no Python |
-| **NMb Trim a mod** | The checklist with the size before and after, many mods at once, a smaller copy saved; the original is never changed. `npc_*` tools with it | Its home is open: here, or EDGEdeck with NMa's reader shared |
+| **NMb Trim a mod** | The checklist with the size before and after, many mods at once, a smaller copy saved; the original is never changed. Tools for assistants with it | Asked of EDGEdeck as [#22](https://github.com/Edgemodders/EDGEdeck/issues/22) (2026-12-29), with NMa's reader shared; here if EDGEdeck doesn't take it |
 | **NMc Modded clothes in the Wardrobe** | An NPC wears a mod's clothes | The mod is named as a requirement; its files are not copied into the modder's project |
 
 Order: after ND's trial in the game, before NE. To handle, found by reading CyberTrim's code and not tested: files that
