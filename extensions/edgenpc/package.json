@@ -155,6 +155,32 @@
         "category": "EDGEnpc"
       },
       {
+        "command": "edgenpc.addClothingMod",
+        "title": "Add a Clothing Mod...",
+        "category": "EDGEnpc",
+        "icon": "$(add)"
+      },
+      {
+        "command": "edgenpc.addModRefits",
+        "title": "Add Its Refits...",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.readModAgain",
+        "title": "Read Again",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.revealClothingMod",
+        "title": "Reveal in File Explorer",
+        "category": "EDGEnpc"
+      },
+      {
+        "command": "edgenpc.forgetClothingMod",
+        "title": "Remove from This List",
+        "category": "EDGEnpc"
+      },
+      {
         "command": "edgenpc.library.setRoot",
         "title": "Set Up the Library...",
         "category": "EDGEnpc"
@@ -272,6 +298,11 @@
           "command": "edgenpc.newCharacter",
           "when": "view == edgenpc.desk",
           "group": "navigation@1"
+        },
+        {
+          "command": "edgenpc.addClothingMod",
+          "when": "view == edgenpc.gameAssets",
+          "group": "2@1"
         },
         {
           "command": "edgenpc.refresh",
@@ -419,6 +450,36 @@
           "command": "edgenpc.newFromPreset",
           "when": "view == edgenpc.gameAssets && viewItem == gamepreset",
           "group": "0@0"
+        },
+        {
+          "command": "edgenpc.addClothingMod",
+          "when": "view == edgenpc.gameAssets && viewItem == clothingmods",
+          "group": "inline@1"
+        },
+        {
+          "command": "edgenpc.addClothingMod",
+          "when": "view == edgenpc.gameAssets && viewItem == clothingmods",
+          "group": "0@0"
+        },
+        {
+          "command": "edgenpc.addModRefits",
+          "when": "view == edgenpc.gameAssets && viewItem == clothingmod",
+          "group": "0@0"
+        },
+        {
+          "command": "edgenpc.readModAgain",
+          "when": "view == edgenpc.gameAssets && viewItem == clothingmod",
+          "group": "0@1"
+        },
+        {
+          "command": "edgenpc.revealClothingMod",
+          "when": "view == edgenpc.gameAssets && viewItem == clothingmod",
+          "group": "1@0"
+        },
+        {
+          "command": "edgenpc.forgetClothingMod",
+          "when": "view == edgenpc.gameAssets && viewItem == clothingmod",
+          "group": "9@0"
         }
       ],
       "commandPalette": [
@@ -456,6 +517,22 @@
         },
         {
           "command": "edgenpc.newFromPreset",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.addModRefits",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.readModAgain",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.revealClothingMod",
+          "when": "false"
+        },
+        {
+          "command": "edgenpc.forgetClothingMod",
           "when": "false"
         },
         {
@@ -535,6 +612,7 @@
     "gl-matrix": "3.4.4",
     "jpeg-js": "^0.4.4",
     "pngjs": "^7.0.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "yaml": "^2.9.1"
   }
 }

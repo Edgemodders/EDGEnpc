@@ -6,6 +6,7 @@ import * as vscode from "vscode";
 import { readCreator, readWardrobe, setLibraryRoot, newCharacter, usePreset, CharacterGenders, genderWord, type CharacterGender } from "./core";
 import { closeCharactersUnder, openCharacter } from "./characterTab";
 import { registerCharacter } from "./register";
+import { registerClothingMods } from "./clothingMods";
 import { connectAssistant, installServer, registerWithEditor } from "./mcp";
 import { pickProject, quietBridge, revealInProject, withBridge } from "./redcode";
 import { DeskView, GameAssetsView, LibraryView, ProjectView, deskFolderOf, gameItemOf, gamePresetOf, libraryFolderOf, projectFileOf, projectRecordOf } from "./views";
@@ -46,7 +47,7 @@ export function activate(context: vscode.ExtensionContext): void {
       vscode.commands.registerCommand(`edgenpc.${key}.clearFilter`, () => q.setFilter()),
     );
   }
-  const searchClothes = () => game.query.askSearch("Loose words for the game's clothes: a name, a part of one, a kind (leather jacket, boots, aviator)");
+  const searchClothes = () => game.query.askSearch("Loose words for the game's clothes and your mods': a name, a part of one, a kind (leather jacket, boots, aviator)");
   context.subscriptions.push(
     vscode.commands.registerCommand("edgenpc.gameAssets.search", searchClothes),
     vscode.commands.registerCommand("edgenpc.gameAssets.searchOn", searchClothes),
@@ -68,6 +69,7 @@ export function activate(context: vscode.ExtensionContext): void {
     quietBridge: () => quietBridge(log),
     pickProject,
   });
+  registerClothingMods(context, { refresh: () => game.refresh(), log, withBridge: bridged });
 
   context.subscriptions.push(
     vscode.commands.registerCommand("edgenpc.showLog", () => output?.show()),

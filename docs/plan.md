@@ -118,25 +118,37 @@ a quest fact, so it could change V.
 | Drive the game's own creator screen | Its puppet and camera are the game's | Takes over the screen, and one wrong press keeps the look on V |
 | Leave live editing out | Nothing to build | A design is seen only as a built NPC |
 
-## Clothes from mods (proposed 2026-12-29)
+## Clothes from mods (NMa built 2026-12-29)
 
 From [CyberTrim](https://github.com/ratstick/CyberTrim) by ratstick: a Python tool that lists an ArchiveXL clothing mod's
 pieces, colors, slots and body refits, and saves a smaller copy with the ones ticked. The owner offered to include it in
 EDGEnpc. Its code was read at `d071195`, not run.
 
-**Its author said yes** (told by the owner, 2026-12-29): the code may be ported into EDGEnpc or EDGEdeck. CyberTrim is
-GPL-3.0 and both tools are MIT, so before ported code is published the author's own words, naming MIT, are linked here.
-The author is credited in the tool that uses it. CyberTrim itself stays GPL-3.0.
+**Used with its author's permission** (2026-12-29): CyberTrim is GPL-3.0, and its author agreed to its code being ported
+into the EDGE tools, which are MIT. The owner keeps the record. The author is credited in the tool that uses it, and
+CyberTrim itself stays GPL-3.0.
 
 | Proposed stage | What | Notes |
 |---|---|---|
-| **NMa Read a clothing mod** | A mod's pieces, colors, slots, sizes and refits, from a file, a folder or EDGEdeck's library | Reads through REDbridge (`archive.openMod`, `archive.extractFromMod`): no Python |
+| **NMa Read a clothing mod** | A mod's pieces, colors, slots, sizes and refits, from a file, a folder or EDGEdeck's library | **Built 2026-12-29**, below. Reads through REDbridge (`archive.openMod`, `archive.extractFromMod`): no Python |
 | **NMb Trim a mod** | The checklist with the size before and after, many mods at once, a smaller copy saved; the original is never changed. Tools for assistants with it | Asked of EDGEdeck as [#22](https://github.com/Edgemodders/EDGEdeck/issues/22) (2026-12-29), with NMa's reader shared; here if EDGEdeck doesn't take it |
 | **NMc Modded clothes in the Wardrobe** | An NPC wears a mod's clothes | The mod is named as a requirement; its files are not copied into the modder's project |
 
-Order: after ND's trial in the game, before NE. To handle, found by reading CyberTrim's code and not tested: files that
-only another mod uses must not be dropped without a word; `$instances` written over several lines; refits chosen by
-`body=` conditions. A few clothing mods are needed as samples.
+Order: NMb and NMc after ND's trial in the game, before NE. NMb must not drop a file that only another mod uses without a
+word. A few clothing mods with refits are needed as samples.
+
+**NMa as built** (test: [NMa](testing.html#nma-read-a-clothing-mod)):
+
+| Part | As built |
+|---|---|
+| What is read | A .zip, .7z or .rar (unpacked by Windows' own `tar.exe` into a temporary folder that is removed), a .archive, or a folder; separate refit downloads with it |
+| How a piece is found | Each TweakXL item with an `entityName` that is worn; one with `$instances` is a piece with those colors, plain ones on the same entity and slot are one piece. Weapons are left out; items on the game's own clothes are only counted |
+| Its files | From its `.ent` through the looks its colors name, down to materials and textures. Sizes are what the files take in the archive |
+| Refits | By `{body}` in a path, or by a look's `body=` condition |
+| What can't be told | Said on the piece: an entity from another mod, a file that couldn't be read, a path saved without its name |
+| In the editor | Game Assets, **Clothes from mods**: Add a Clothing Mod, Add Its Refits, Read Again, Remove from This List. Search and Filter cover it |
+| For assistants | `npc_clothing_mod` |
+| Kept | Only what was read, in `clothing-mods` in EDGEnpc's data folder; none of the mod's files |
 
 ## Open with the owner
 - REDcode #60, the character stage in REDcode's 3D view (filed by this session as EDGEfab's): the doll moves onto it

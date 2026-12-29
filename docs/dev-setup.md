@@ -39,11 +39,16 @@ cd extensions/edgenpc
 node scripts/character-check.mjs            # part A offline
 node scripts/character-check.mjs --bridge   # and the game's files through REDbridge (reads only)
 node scripts/preview-check.mjs --bridge     # See in Game's previews, against a stand-in for the game; runs beside the other
+node scripts/mod-check.mjs --bridge         # clothing mods, with a small one it makes; runs beside the others
 ```
 
 F5 in VS Code: **Run EDGEnpc (scratch Desk)** runs it on a scratch Desk and Library under `%TEMP%`, so a development build never touches the modder's own.
 
 **EDGEmat's core, from npm** (`@edgemodders/edgemat-core`, pinned `~0.5.0`): the game's clothes (`loadItems`, `itemMaterials`), REDbridge's client, the project lookup. Bundled into the extension and the MCP server.
+
+**`yaml`, from npm** (`^2.9.1`, ISC, added 2026-12-29): reads TweakXL's and ArchiveXL's yaml in clothing mods. Bundled.
+
+**From CyberTrim.** Part of `src/core/clothingMod.ts` is ported from [CyberTrim](https://github.com/ratstick/CyberTrim) by ratstick, with the author's permission; the file's head says which part.
 
 **From EDGEfab.** A few small helpers came from EDGEfab's core into `src/core/common` (settings, Library, project paths, game file reading, pixels). The Shadow Box's PC client is `src/shadowBox/shadowBox.ts`, copied unchanged from EDGEfab's `packages/shadow-box/client`: change it there, then copy it again.
 

@@ -247,7 +247,7 @@ check("female and male dolls differ", core.Doll.female.anims !== core.Doll.male.
   };
   const { tools } = await client.listTools();
   const mine = tools.filter((t) => t.name.startsWith("npc_")).map((t) => t.name).sort();
-  check("seven npc_ tools", mine.join(",") === "npc_add,npc_box,npc_creator,npc_list,npc_new,npc_set,npc_wardrobe", mine.join(", "));
+  check("eight npc_ tools", mine.join(",") === "npc_add,npc_box,npc_clothing_mod,npc_creator,npc_list,npc_new,npc_set,npc_wardrobe", mine.join(", "));
   check("npc_add stays on this PC", tools.find((t) => t.name === "npc_add")?.annotations?.openWorldHint === false);
   check("npc_wardrobe only reads", tools.find((t) => t.name === "npc_wardrobe")?.annotations?.readOnlyHint === true);
   const list = tools.find((t) => t.name === "npc_list");

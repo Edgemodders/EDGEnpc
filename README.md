@@ -27,12 +27,18 @@ record you can spawn.
 - **See in Game:** the whole design in the Shadow Box, drawn by the running game, with no project needed.
 - **The Library:** characters kept in the EDGE Library, shared by every EDGE tool.
 - **Game Assets:** the game's character creator presets and clothes, a click from a new character.
+- **Clothes from mods:** what a clothing mod holds, piece by piece: slots, colors, sizes and the bodies it fits.
 - **For assistants:** `npc_*` tools over MCP, the same features as the editor.
 
 ## Needs
 
 VS Code with [REDcode](https://github.com/Edgemodders/REDcode) (the game's files, through REDbridge). The game, REDnode
 and the Shadow Box only to see a character in the game. ArchiveXL and TweakXL in the game for the NPC.
+
+## Thanks
+
+Reading clothing mods is ported in part from [CyberTrim](https://github.com/ratstick/CyberTrim) by ratstick, with the
+author's permission.
 
 ## Docs
 

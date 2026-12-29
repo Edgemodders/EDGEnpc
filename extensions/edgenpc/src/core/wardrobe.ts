@@ -77,7 +77,8 @@ export class WardrobeError extends Error {}
 const characterDir = () => path.join(dataDir(), "character");
 const wardrobeFile = () => path.join(characterDir(), "wardrobe.json");
 
-const slotOfArea = (area: string) => BaseSlots.find((s) => s.areas.includes(area))?.id;
+/** The slot of one of the game's equip areas, such as Feet. */
+export const slotOfArea = (area: string): string | undefined => BaseSlots.find((s) => s.areas.includes(area))?.id;
 
 /** "Items.Pants_01_basic_01" → "Pants 01 basic 01", for an item the game gives no name. */
 const recordWords = (id: string) => id.replace(/^Items\./, "").replace(/_/g, " ");

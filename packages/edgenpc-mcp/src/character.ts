@@ -8,6 +8,7 @@ import {
   characterControls, chooseControls, describeCharacter, findCharacter, findControl, listCharacters, newCharacter, randomize, setGender, startOver, usePreset,
   characterWardrobe, dress, findItem, itemIcon, itemMeshes, slotItems, BaseSlots,
   addCharacterToLibrary, addCharacterToProject, libraryRoot, packNpcPreview, projectFolders, BoxViews,
+  clothingModChanged, describeClothingMod, forgetClothingMod, keepClothingMod, keptClothingMods, readClothingMod,
   type CharacterGender, type DesignResult, type DressResult,
 } from "../../../extensions/edgenpc/src/core";
 
@@ -291,6 +292,45 @@ export function registerCharacterTools(server: McpServer, kit: ToolKit): void {
         const r = await showNpcInBox(preview, view);
         if (!r.ok) throw new Error(r.say);
         return text({ shown: item.title, entity: preview.entity, built: preview.kept ? "kept: nothing changed since the last time" : "new", notes: preview.notes, box: r.result });
+      } catch (e) {
+        return failure(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "npc_clothing_mod",
+    {
+      annotations: kit.annotations.onThisPc,
+      description:
+        "Clothes from mods: reads an ArchiveXL clothing mod and says what it has to wear: each piece, its slot, its colors (TweakDB records), the bodies it is refitted to, and its size. " +
+        "The mod is only read, never changed or copied; what was read is kept for the Game Assets view's Clothes from mods. With no files it lists the mods read so far. " +
+        "A refit download has no clothes of its own: read it together with its main mod, the main mod first. These clothes can't be put on a character yet.",
+      inputSchema: {
+        files: z.array(z.string()).optional().describe("Full paths: the mod's .zip, .7z, .rar or .archive, or its folder; then any separate refit downloads."),
+        forget: z.string().optional().describe("Take this mod off the list, by its name; its files stay where they are."),
+      },
+    },
+    async ({ files, forget }) => {
+      try {
+        if (files?.length && forget) throw new Error("Pass files to read a mod, or forget to take one off the list, not both.");
+        if (forget) {
+          const mods = keptClothingMods().filter((x) => x.name.toLowerCase() === forget.trim().toLowerCase());
+          if (!mods.length) throw new Error(`No mod ${forget} on the list.`);
+          for (const x of mods) forgetClothingMod(x.id);
+          return text({ removed: mods.map((x) => x.sources[0]), said: "Off the list; the mod's files are where they were." });
+        }
+        if (files?.length) {
+          const mod = await readClothingMod(await kit.call(), files);
+          keepClothingMod(mod);
+          return text(describeClothingMod(mod));
+        }
+        return text({
+          mods: keptClothingMods().map((x) => ({
+            mod: x.name, files: x.sources, pieces: x.pieces.map((p) => p.name), refits: x.refits.map((r) => r.body),
+            ...(clothingModChanged(x) ? { changed: "changed or moved since it was read: read it again" } : {}),
+          })),
+        });
       } catch (e) {
         return failure(e);
       }

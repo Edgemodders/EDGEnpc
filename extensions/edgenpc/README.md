@@ -11,6 +11,8 @@ your mod as NPCs of their own. Part of the EDGE tools.
   with the shapes you chose, so it blinks and talks as an NPC does.
 - **Library:** keep characters in the EDGE Library, shared by every EDGE tool.
 - **Game Assets:** the game's character creator presets, a click from a new character, and its clothes by slot.
+  **Clothes from mods** lists what a clothing mod holds: its pieces, slots, colors, sizes and the bodies it fits (ported
+  in part from [CyberTrim](https://github.com/ratstick/CyberTrim) by ratstick, with the author's permission).
 - **See in Game:** your whole design, face, hair and clothes, in the Shadow Box, drawn by the running game, the view
   brought to what you change (needs REDnode and the Shadow Box).
 - **Assistants:** EDGEnpc's MCP server gives Claude Code and other assistants the same features (`npc_*` tools).

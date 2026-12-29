@@ -20,6 +20,7 @@ Part A of every stage up to CDd is `node scripts/character-check.mjs` in `extens
 |---|---|---|---|---|
 | [ND0: The trial on a stand-in](#nd0-the-trial-on-a-stand-in) | In the running game, by Claude, on a throwaway save | ND | 2026-12-28 | **Stopped at step 4**: the stand-in shows in the Shadow Box, but REDnode can't make it the edit's target (the game's call asks for a `PlayerPuppet`). No option was changed, on it or on V |
 | [ND: See in Game](#nd-see-in-game) | Offline by Claude (a stand-in for the game, REDbridge reads); in the running game with VS Code | ND | 2026-12-28 | Part A **pass** (25 checks, 17 of them offline). Part B **not run**: nothing of it has been seen in the game yet |
+| [NMa: Read a clothing mod](#nma-read-a-clothing-mod) | Offline by Claude (a small mod the script makes, the MCP server, REDbridge reads); VS Code steps by script or the owner | NM | 2026-12-29 | Part A **pass** (30 checks, 7 of them offline). Part B **not run**; no published clothing mod with refits has been read yet |
 | [N0: The live check](#n0-the-live-check) | In the running game, by Claude, reads only | N0 | 2026-12-28 | **Done**: the game's customization system answers outside the mirror's menu |
 | [Connect an Assistant](#connect-an-assistant) | Offline (unit tests, a scratch home and stand-in commands); in VS Code by the owner | EDGEnpc | 2026-12-26 | Part A **pass** (4 tests). Part B **not run** (3 steps, the owner's: they write the real settings) |
 | [Views: The four views, Search and Filter](#views-the-four-views-search-and-filter) | In VS Code, by EDGEweb's script or the owner | EDGEnpc | 2026-12-28 | **Passed by EDGEweb's run** (by script: steps 1 to 8 on `5868509`, 9 to 12 on `6086fa2`) |
@@ -141,6 +142,38 @@ with **Run EDGEnpc** (not the scratch one, so the server is the real path).
 | Run | Date | Build | Result |
 |---|---|---|---|
 | 1 | 2026-12-26 | EDGEnpc main | Part A **pass**, 4 tests (the copy's remove lines on two lines, checked). Part B not run |
+
+## NMa: Read a clothing mod
+
+**Clothes from mods** in Game Assets: a clothing mod's pieces, colors, slots, sizes and refits ([the plan](plan.md),
+"Clothes from mods"). Built 2026-12-29. The mod is only read.
+
+**Part A, offline (Claude):** `node scripts/mod-check.mjs --bridge` in `extensions/edgenpc`, after `node esbuild.mjs`
+(about 45 seconds; it can run beside the other checks). Without `--bridge`: the yaml, paths with `{body}` in them, and
+wrong or damaged files. With it: the script makes a small clothing mod from the game's files, packs it, and a second
+REDbridge that never saw it made reads it back, as a folder, as a .zip and with a separate refit, then through
+`npc_clothing_mod`. No mod's files are needed.
+
+**Part B, in VS Code.** **Before:** `node scripts/mod-check.mjs --make <a new folder>` in `extensions/edgenpc` makes the
+same small mod there: **Check Clothes** (a folder and a .zip) and **Check Refit**. Then F5, **Run EDGEnpc (scratch Desk)**.
+No game.
+
+| # | Do | Should see |
+|---|---|---|
+| 1 | Game Assets: open **Clothes from mods**, click **Add a clothing mod...**, **A folder**, pick **Check Clothes** | A progress note, then "Check Clothes has 4 pieces to wear"; the mod in the list with "4 pieces" |
+| 2 | Open **Check Clothes**, then **Check Boots** | cmod hat (Head), cmod lost (Face), cmod bag (Outer Torso), Check Boots (Feet, 3 colors); under Check Boots its three colors with their records, "Fits base_body" and "Fits ebb" |
+| 3 | Open **cmod lost** | A note: its entity isn't listed by this mod |
+| 4 | Right-click **Check Clothes**, **Add Its Refits...**, **A folder**, pick **Check Refit** | Still one mod in the list; Check Boots has "Fits solo" too |
+| 5 | **Filter...** `boots blue`; then **Clear the Filter** | Only Clothes from mods, with Check Boots and its blue pair; the count above the rows; then everything again |
+| 6 | **Search...** `check boots`; then **Clear the Search** | Check Boots under Clothes from mods, beside any of the game's clothes that match |
+| 7 | Right-click a color, **Copy Record Name**, paste it somewhere | Such as `Items.cmod_boots_red` |
+| 8 | The + on **Clothes from mods**, **A download**, pick **Check Clothes.zip** | A second mod in the list, with the same 4 pieces |
+| 9 | Right-click a mod, **Remove from This List** | It goes; its files are still in the folder |
+| 10 | With a clothing mod of your own that has refits: add it | **Look:** are the pieces, the colors and the bodies what the mod's page says? |
+
+| Run | Result |
+|---|---|
+| 1, 2026-12-29, by Claude | Part A **pass**, 30 checks. A first version read the test mod with the REDbridge that had made it, which hid that a fresh one knows an `.app`'s own component paths only as numbers; the check uses two now, and a path that can't be told is said. The one mod with clothes in the dev PC's library, a developer's test mod, reads: its pieces and colors, each saying its entity isn't in the mod. The view's rows were looked at through a stand-in for VS Code only. Part B **not run** |
 
 ## Views: The four views, Search and Filter
 

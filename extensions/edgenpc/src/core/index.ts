@@ -22,6 +22,10 @@ export {
   findItem, findSlot, iconFile, itemIcon, itemMeshes, keptWardrobe, readWardrobe, slotItems, BaseSlots, WardrobeError,
   type IconRef, type Wardrobe, type WardrobeItem, type WardrobeSlot,
 } from "./wardrobe";
+export {
+  archiveSizes, clothingModChanged, describeClothingMod, expandPath, forgetClothingMod, keepClothingMod, keptClothingMods, megabytes, pathHash, readClothingMod, readYaml, slotWords,
+  ClothingModError, type ClothingMod, type ModColor, type ModPiece, type ModRefit,
+} from "./clothingMod";
 export { characterWardrobe, dress, dressIn, dressedWords, wornOf, type DressPick, type DressResult, type Worn } from "./dress";
 export { addCharacterToProject, npcNames, npcParts, NpcBase, NpcError, NpcFaceGraph, type NpcAddRequest, type NpcAddResult, type NpcNames, type NpcPart } from "./npc";
 export { designKey, packNpcPreview, previewDir, previewName, prunePreviews, PreviewMod, type NpcPreview } from "./boxPreview";
