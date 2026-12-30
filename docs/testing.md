@@ -135,13 +135,16 @@ with **Run EDGEnpc** (not the scratch one, so the server is the real path).
 
 | # | Do | Should see |
 |---|---|---|
-| 1 | The Desk's "..." menu, **Connect an Assistant (MCP)...** | A Connect row for each assistant on this PC (Claude Code, and Codex if installed), each with its state; a Copy row for each; Copy a JSON entry and Reveal the server file last |
+| 1 | The Desk's "..." menu, **Connect an Assistant (MCP)...** | A Connect row for Claude Code with its state (and one for Codex on a PC that has it); a Copy row for each; Copy a JSON entry and Reveal the server file last |
 | 2 | **Connect Claude Code** | "EDGEnpc is connected to Claude Code. Start a new Claude Code session ..."; the list again shows it "connected" |
 | 3 | In a new Claude Code session, ask it to list your characters | It answers through `npc_list` |
 
 | Run | Date | Build | Result |
 |---|---|---|---|
 | 1 | 2026-12-26 | EDGEnpc main | Part A **pass**, 4 tests (the copy's remove lines on two lines, checked). Part B not run |
+
+**Codex in VS Code: skipped, not tried** (2026-12-30): there is no Codex on the test PC. Only Part A's stand-in command covers
+its row. Part B asks for Claude Code alone; no other assistant has a row.
 
 ## NMa: Read a clothing mod
 
