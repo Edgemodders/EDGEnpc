@@ -109,13 +109,13 @@ if (make || process.argv.includes("--bridge")) {
     const partEnt = await game("base\\characters\\garment\\player_equipment\\feet\\s1_067_pma_shoe__river.ent");
     await write(src, inMod("bag\\bag.ent"), allMeshes(partEnt, inMod("bag\\bag.mesh")));
     await write(src, inMod("boots\\boots.ent"), allMeshes(partEnt, `*${inMod("boots\\{body}\\{gender}_boots.mesh")}`));
-    ent.Data.RootChunk.appearances = ["boots_", "bag_", "hat_"].map((n) => ({ ...clone(row), name: name(n), appearanceName: name(n), appearanceResource: ref(inMod("cmod.app")) }));
+    ent.Data.RootChunk.appearances = ["boots_", "bag_", "hat_"].map((n) => ({ ...clone(row), name: name(n), appearanceName: name(n === "bag_" ? "None" : n), appearanceResource: ref(inMod("cmod.app")) }));
     await write(src, inMod("cmod.ent"), ent);
     const csv = await game("ep1\\gameplay\\factories\\items\\clothing.csv");
     csv.Data.RootChunk.data = csv.Data.RootChunk.compiledData = [["cmod_item", inMod("cmod.ent"), "true"]];
     await write(src, inMod("cmod.csv"), csv);
     const words = clone(csv);
-    words.Data.RootChunk = { $type: "JsonResource", cookingPlatform: "PLATFORM_PC", root: { HandleId: "1", Data: { $type: "localizationPersistenceOnScreenEntries", entries: ["red", "blue", "gold"].map((c) => ({ $type: "localizationPersistenceOnScreenEntry", femaleVariant: `Check Boots ${c}`, maleVariant: "", primaryKey: "0", secondaryKey: `cmod_boots_${c}` })) } } };
+    words.Data.RootChunk = { $type: "JsonResource", cookingPlatform: "PLATFORM_PC", root: { HandleId: "1", Data: { $type: "localizationPersistenceOnScreenEntries", entries: [...["red", "blue", "gold"].map((c) => [`cmod_boots_${c}`, `Check Boots ${c}`]), ["cmod_bag", "check_bag_small"], ["cmod_bag_2", "check_bag_large"]].map(([key, said]) => ({ $type: "localizationPersistenceOnScreenEntry", femaleVariant: said, maleVariant: "", primaryKey: "0", secondaryKey: key })) } } };
     await write(src, inMod("words.json"), words);
 
     const mod = path.join(data, "Check Clothes");
@@ -128,8 +128,8 @@ if (make || process.argv.includes("--bridge")) {
     fs.writeFileSync(path.join(tweaks, "cmod.yaml"), [
       "Items.cmod_boots_${color}:", "  $base: Items.GenericFootClothing", "  $instances:", "    - { color: red }", "    -", "      color: blue", "    - color: gold",
       "  entityName: cmod_item", "  appearanceName: boots_!${color}", "  displayName: cmod_boots_${color}", "",
-      "Items.cmod_bag:", "  $base: Items.GenericOuterChestClothing", "  entityName: cmod_item", "  appearanceName: bag_", "  placementSlots:", "    - !append OutfitSlots.Back", "",
-      "Items.cmod_bag_2:", "  $base: Items.cmod_bag", "",
+      "Items.cmod_bag:", "  $base: Items.GenericOuterChestClothing", "  entityName: cmod_item", "  appearanceName: bag_", "  displayName: cmod_bag", "  placementSlots:", "    - !append OutfitSlots.Back", "",
+      "Items.cmod_bag_2:", "  $base: Items.cmod_bag", "  displayName: cmod_bag_2", "",
       "Items.cmod_hat:", "  $base: Items.GenericHeadClothing", "  entityName: cmod_item", "  appearanceName: hat_", "",
       "Items.cmod_knife:", "  $base: Items.Preset_Knife_Default", "  entityName: cmod_knife", "",
       "Items.cmod_plain:", "  $base: Items.Boots_01_basic_01", "",
@@ -169,6 +169,7 @@ if (make || process.argv.includes("--bridge")) {
     check("one entity, several pieces: the hat doesn't count the boots' meshes", h?.files === 6 && !h.refits.some((r) => r.body === "base_body"), `${h?.files} files`);
     const g = piece("outer_torso");
     check("the bag through its part's .ent, two records of one piece, its Equipment-EX slot", g?.files === 6 && g.colors.length === 2 && g.placement.join() === "Back", `${g?.files} files, ${g?.colors.length} records`);
+    check("the bag's look, that the entity leads to by its own name (None), found; its name from names written with _", !g?.notes.length && g?.name === "check bag", `${g?.name}; ${g?.notes.join(" ")}`);
     check("an entity from another mod is said, not guessed", /isn't listed by this mod/.test(piece("face")?.notes.join(" ")) && piece("face").files === 0, piece("face")?.notes.join(" "));
     check("the knife left out, the item on the game's own boots said", !JSON.stringify(m.pieces).includes("knife") && /^1 more item uses the game's own clothes/.test(m.notes[0] ?? ""), m.notes.join(" "));
     check("the file nobody uses, counted", m.unused.files === 1 && m.unused.replacing === 0, `${m.unused.files}`);

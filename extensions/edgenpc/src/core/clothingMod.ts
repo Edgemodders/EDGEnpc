@@ -208,7 +208,10 @@ function refsOf(json: Json, ext: string): FileRefs {
   const { appearances, ...rest } = root;
   const looks = listOf(appearances).map((a) => {
     const d = a?.Data ?? a;
-    return { name: cname(ext === "ent" ? d?.name : d?.name), refs: pathsIn(d), ...(ext === "ent" ? { to: cname(d?.appearanceName) } : {}) };
+    const name = cname(d?.name);
+    // An entity's look that names none leads to the .app's look of its own name.
+    const to = cname(d?.appearanceName);
+    return { name, refs: pathsIn(d), ...(ext === "ent" ? { to: to && to !== "None" ? to : name } : {}) };
   });
   return { always: pathsIn({ rest, more: json?.Data?.EmbeddedFiles }), ...(looks.length ? { looks } : {}) };
 }
@@ -396,9 +399,9 @@ class ModFiles {
 /** "Items.my_boots_${color}" → "my boots". */
 const recordWords = (record: string) => record.replace(/^\w+\./, "").replace(/\$[({][^)}]*[)}]/g, "").replace(/[_\s]+/g, " ").trim();
 
-/** The words every name begins with: "Night Boots Red" and "Night Boots Blue" → "Night Boots". */
+/** The words every name begins with: "Night Boots Red" and "Night Boots Blue" → "Night Boots"; night_boots_red's too. */
 function sharedWords(names: string[]): string {
-  const lists = names.map((n) => n.split(/\s+/));
+  const lists = names.map((n) => (/\s/.test(n) ? n : n.replace(/_+/g, " ").trim()).split(/\s+/));
   const out: string[] = [];
   for (let i = 0; lists.length && lists.every((l) => i < l.length && l[i] === lists[0][i]); i++) out.push(lists[0][i]);
   return out.join(" ").replace(/[\s\-–:,(]+$/, "");
