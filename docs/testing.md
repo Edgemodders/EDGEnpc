@@ -19,7 +19,7 @@ Part A of every stage up to CDd is `node scripts/character-check.mjs` in `extens
 | Test | Kind | Phase | Last run | Result |
 |---|---|---|---|---|
 | [ND0: The trial on a stand-in](#nd0-the-trial-on-a-stand-in) | In the running game, by Claude, on a throwaway save | ND | 2026-12-28 | **Stopped at step 4**: the stand-in shows in the Shadow Box, but REDnode can't make it the edit's target (the game's call asks for a `PlayerPuppet`). No option was changed, on it or on V |
-| [ND: See in Game](#nd-see-in-game) | Offline by Claude (a stand-in for the game, REDbridge reads); in the running game with VS Code | ND | 2026-12-28 | Part A **pass** (25 checks, 17 of them offline). Part B **not run**: nothing of it has been seen in the game yet |
+| [ND: See in Game](#nd-see-in-game) | Offline by Claude (a stand-in for the game, REDbridge reads); in the running game with VS Code | ND | 2026-12-28 | Part A **pass** (25 checks, 17 of them offline). Part B **not run** (NP4, the owner's, with Claude): nothing of it has been seen in the game yet |
 | [NMa: Read a clothing mod](#nma-read-a-clothing-mod) | Offline by Claude (a small mod the script makes, the MCP server, REDbridge reads); VS Code steps by script or the owner | NM | 2026-12-29 | Part A **pass** (30 checks, 7 of them offline). Part B: steps 1 to 9 **passed by EDGEweb's run** (`ca72919`); step 10, a published mod with refits, **not run** (NP3, the owner's) |
 | [N0: The live check](#n0-the-live-check) | In the running game, by Claude, reads only | N0 | 2026-12-28 | **Done**: the game's customization system answers outside the mirror's menu |
 | [Connect an Assistant](#connect-an-assistant) | Offline (unit tests, a scratch home and stand-in commands); in VS Code by the owner | EDGEnpc | 2026-12-26 | Part A **pass** (4 tests). Part B **not run** (3 steps, the owner's: they write the real settings) |
@@ -174,7 +174,7 @@ No game.
 | Run | Result |
 |---|---|
 | 1, 2026-12-29, by Claude | Part A **pass**, 30 checks. A first version read the test mod with the REDbridge that had made it, which hid that a fresh one knows an `.app`'s own component paths only as numbers; the check uses two now, and a path that can't be told is said. The one mod with clothes in the dev PC's library, a developer's test mod, reads: its pieces and colors, each saying its entity isn't in the mod. The view's rows were looked at through a stand-in for VS Code only. Part B **not run** |
-| 2, 2026-12-29, by EDGEweb's script on `ca72919` (a test copy of EDGEkit, a scratch Desk, no game) | Part B: **steps 1 to 9 as expected**; step 10 stays open. It saw two things, changed after the run and not run again in VS Code: nothing said a refit had been added (a message does now), and the folder and the .zip of one mod looked the same in the list (each says which it is now) |
+| 2, 2026-12-29, by EDGEweb's script on `ca72919` (a test copy of EDGEkit, a scratch Desk, no game) | Part B: **steps 1 to 9 as expected**; step 10 stays open. It saw two things, changed after the run and not run again in VS Code: nothing said a refit had been added (a message does now), and the folder and the .zip of one mod looked the same in the list (each says which it is now). Also after the run: the "Fits" rows had no icon (`a359c16`, seen in pictures of the editor). Steps 2, 4 and 8 are to be run again on the new build |
 
 ## Views: The four views, Search and Filter
 

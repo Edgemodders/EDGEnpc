@@ -21,12 +21,12 @@ its own.
 
 ## Roadmap status
 
-As of 2026-12-25.
+As of 2026-12-30. Nothing is released yet.
 
 | Stage | Status |
 |---|---|
-| CDa The doll | Built on EDGEfab's branch 2026-12-21. Part A passes on EDGEnpc's build; part B (VS Code) as expected by script on the branch, its Looks answered by the owner; part C (the game) passed 2026-12-25 |
-| CDb Body and Face | Built 2026-12-21. Part A passes on EDGEnpc's build; part B as expected by script on the branch |
-| CDc The Wardrobe | Built 2026-12-21. Part A passes on EDGEnpc's build; part B as expected by script on the branch |
-| CDd Into the game as an NPC | Built 2026-12-21, the face bake the same day. Part A passes on EDGEnpc's build; part B as expected by script on the branch (step 7, the Project view, for the next run); part C passed in the game 2026-12-25, after the face's visual controller and the scanner's name were fixed |
-| EDGEnpc, its own tool | Started 2026-12-25: the repo, the views (Desk, Project, Library, Game Assets), the MCP server; part B runs again on its build |
+| CDa The doll, CDb Body and Face, CDc The Wardrobe, CDd Into the game as an NPC | Done: passed in VS Code on EDGEnpc's build (2026-12-28), and CDa and CDd in the game (2026-12-25) |
+| EDGEnpc, its own tool | Built: the repo, the views (Desk, Project, Library, Game Assets), the MCP server. The views' test passed 2026-12-28. Connecting an assistant (NP2) waits for the owner |
+| ND See in Game | Built 2026-12-28: your whole design as an NPC in the Shadow Box. Checked offline; its test in the game (NP4) waits for the owner. Live editing waits for REDnode |
+| NM Clothes from mods | Reading a clothing mod is built (2026-12-29) and its script-run steps passed; a published mod with refits (NP3) waits for the owner. Next: an NPC takes along the mod clothes it wears |
+| NE, NA, NB, NC | Planned: [the build plan](plan.html) |
