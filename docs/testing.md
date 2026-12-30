@@ -175,6 +175,7 @@ No game.
 |---|---|
 | 1, 2026-12-29, by Claude | Part A **pass**, 30 checks. A first version read the test mod with the REDbridge that had made it, which hid that a fresh one knows an `.app`'s own component paths only as numbers; the check uses two now, and a path that can't be told is said. The one mod with clothes in the dev PC's library, a developer's test mod, reads: its pieces and colors, each saying its entity isn't in the mod. The view's rows were looked at through a stand-in for VS Code only. Part B **not run** |
 | 2, 2026-12-29, by EDGEweb's script on `ca72919` (a test copy of EDGEkit, a scratch Desk, no game) | Part B: **steps 1 to 9 as expected**; step 10 stays open. It saw two things, changed after the run and not run again in VS Code: nothing said a refit had been added (a message does now), and the folder and the .zip of one mod looked the same in the list (each says which it is now). Also after the run: the "Fits" rows had no icon (`a359c16`, seen in pictures of the editor). Steps 2, 4 and 8 are to be run again on the new build |
+| 3, 2026-12-30, by EDGEweb's script on `d4df72e` (EDGEkit, no game) | Steps 1, 2, 4 and 8 **as expected**, with the icon, the message and the two rows told apart. It ran the extension's folder: `npm run edgenpc:package` failed for want of a wiki command, fixed after the run |
 
 ## Views: The four views, Search and Filter
 

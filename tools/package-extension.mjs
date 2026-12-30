@@ -13,7 +13,7 @@ import * as path from "node:path";
 const repo = path.resolve(import.meta.dirname, "..");
 const folder = path.join(repo, "extensions", "edgenpc");
 const manifest = path.join(folder, "package.json");
-/** The command in the header: the wiki's front page. */
+/** The command in the header: the wiki's front page. EDGEnpc's wiki comes with its first release; until package.json has the command, the copy is packaged without the book. */
 const HeaderBook = "edgenpc.wiki";
 
 let args = process.argv.slice(2);
@@ -27,10 +27,11 @@ let status = 1;
 try {
   const pkg = JSON.parse(source.toString("utf8"));
   const c = pkg.contributes;
-  if (!c.commands.some((x) => x.command === HeaderBook)) throw new Error(`package.json has no command ${HeaderBook}`);
-  const container = c.viewsContainers.activitybar[0].id;
-  c.menus = { "viewContainer/title": [{ command: HeaderBook, when: `viewContainer == workbench.view.extension.${container}`, group: "navigation" }], ...c.menus };
-  fs.writeFileSync(manifest, JSON.stringify(pkg, null, 2) + "\n");
+  if (c.commands.some((x) => x.command === HeaderBook)) {
+    const container = c.viewsContainers.activitybar[0].id;
+    c.menus = { "viewContainer/title": [{ command: HeaderBook, when: `viewContainer == workbench.view.extension.${container}`, group: "navigation" }], ...c.menus };
+    fs.writeFileSync(manifest, JSON.stringify(pkg, null, 2) + "\n");
+  } else console.log(`No command ${HeaderBook} in package.json: packaged without the book in EDGEkit's header.`);
   const vsce = path.join(repo, "node_modules", "@vscode", "vsce", "vsce");
   status = spawnSync(process.execPath, [vsce, "package", "--no-dependencies", ...args], { cwd: folder, stdio: "inherit" }).status ?? 1;
 } finally {
