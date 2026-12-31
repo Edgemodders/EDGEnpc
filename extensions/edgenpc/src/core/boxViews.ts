@@ -52,12 +52,12 @@ export const boxLamp = (view: BoxView): number => (view === "face" || view === "
 /** Where the lamp stands: near the front and low, so the brow doesn't shade the eyes. */
 export const LampPlace = { around: 75, above: 20 };
 
-/** The lamp as the Shadow Box opens with it (its app/box.mjs). */
+/** The lamp as the Shadow Box opens with it (its app/box.mjs). From 0.1.13 its brightness follows its distance, and `auto` says so until someone sets one. */
 const BoxOwn = { around: 65, above: 45, brightness: 4000 };
 
 /** What to ask of the lamp for a view. A brightness or a place that is neither the box's own nor EDGEnpc's is the player's, and stays. */
-export function lampFor(view: BoxView, now: { around?: number; above?: number; brightness?: number } = {}): { around?: number; above?: number; brightness?: number } {
-  const bright = now.brightness === BoxOwn.brightness || BoxViews.some((v) => boxLamp(v) === now.brightness);
+export function lampFor(view: BoxView, now: { around?: number; above?: number; brightness?: number; auto?: boolean } = {}): { around?: number; above?: number; brightness?: number } {
+  const bright = (now.auto ?? now.brightness === BoxOwn.brightness) || BoxViews.some((v) => boxLamp(v) === now.brightness);
   const placed = [BoxOwn, LampPlace].some((p) => p.around === now.around && p.above === now.above);
   return { ...(placed ? LampPlace : {}), ...(bright ? { brightness: boxLamp(view) } : {}) };
 }

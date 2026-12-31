@@ -8,7 +8,7 @@ import { callShadowBox, type BoxAnswer, type BoxState } from "./shadowBox";
 
 const Tool = "EDGEnpc";
 /** The box's answer with its lamp, which every one of its calls gives. */
-type State = BoxState & { light?: { around?: number; above?: number; brightness?: number } };
+type State = BoxState & { light?: { around?: number; above?: number; brightness?: number; auto?: boolean } };
 
 export const npcKey = (id: string) => `edgenpc-npc:${id}`;
 

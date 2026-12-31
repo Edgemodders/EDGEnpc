@@ -101,6 +101,11 @@ check("a brightness the player set stays", box.light.brightness === 2600);
 box.light = { around: 200, above: 60, brightness: 700 };
 await core.lookInBox("face", "female");
 check("a lamp the player moved stays where it is, its brightness still set for the view", box.light.around === 200 && box.light.above === 60 && box.light.brightness === core.boxLamp("face"), JSON.stringify(box.light));
+{
+  const own = { around: 65, above: 45 };
+  const set = (now) => core.lampFor("face", now).brightness;
+  check("Shadow Box 0.1.13's lamp, whose brightness follows its distance, is the box's own; one set to 4,000 there is the player's", set({ ...own, brightness: 455, auto: true }) === core.boxLamp("face") && set({ ...own, brightness: 4000, auto: false }) === undefined && set({ ...own, brightness: 700, auto: false }) === core.boxLamp("face") && set({ ...own, brightness: 455 }) === undefined);
+}
 check("in the box by its own key only", core.isInBox(box, "one") && !core.isInBox(box, "two") && !core.isInBox({ ...box, open: false }, "one"));
 server.close();
 server.closeAllConnections();
