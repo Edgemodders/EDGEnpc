@@ -62,6 +62,7 @@ The owner starts the game with REDnode and loads a save. Claude Code reaches the
 - **REDcode plays a clip in the active editor group**: make the doll's own group active first (`focusGroupOf`), or its tab moves.
 - **A Character tab page script is a template literal in TypeScript**: escape `\u` as `\\u`, and check the built page script parses after a change.
 - **REDnode's `archives_reload` with a full path** swaps an archive into the running game and respawns REDnode's spawns: the fast way to try a change in the game. It leaves the game folder's copy changed, so EDGEdeck's next deploy asks about it (answer with `restore` for the mod's own file).
+- **Swapping a preview by hand and showing it in the Shadow Box:** `archives_reload` with `refresh: false`, or `show` right after it leaves two copies of the character in one place (denser brows and lashes; count with `world_spawned`, since `world_near` doesn't see the box). See in Game does it right. Found 2026-12-30.
 - **EDGEdeck won't deploy while the game runs** (it holds the mod files open).
 
 ## The EDGE family, as it touches EDGEnpc
