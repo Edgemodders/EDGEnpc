@@ -1,27 +1,26 @@
 // See in Game (ND): the built NPC in the Shadow Box, and the box's view brought to the part being worked on. Shared by the
 // Character tab and the MCP server; no VS Code. The box's client (shadowBox.ts) is EDGEfab's file, used as it is.
 
-import { boxLamp, BoxLamps, boxPlace, type BoxView } from "../core/boxViews";
+import { boxPlace, lampFor, type BoxView } from "../core/boxViews";
 import type { NpcPreview } from "../core/boxPreview";
 import type { CharacterGender } from "../core/character";
 import { callShadowBox, type BoxAnswer, type BoxState } from "./shadowBox";
 
 const Tool = "EDGEnpc";
 /** The box's answer with its lamp, which every one of its calls gives. */
-type State = BoxState & { light?: { brightness?: number } };
+type State = BoxState & { light?: { around?: number; above?: number; brightness?: number } };
 
 export const npcKey = (id: string) => `edgenpc-npc:${id}`;
 
 /** Whether the character's NPC is what the open box holds. */
 export const isInBox = (state: BoxState, id: string) => state.open && state.objects.some((o) => o.key === npcKey(id));
 
-/** Moves the view to a part of the body, and turns the lamp down for a close-up unless the player set it themselves. */
+/** Moves the view to a part of the body, and sets the lamp for it unless the player set it themselves. */
 export async function lookInBox(view: BoxView, gender: CharacterGender): Promise<BoxAnswer<State>> {
   const looked = await callShadowBox<State>(Tool, "look", boxPlace(view, gender));
   if (!looked.ok) return looked;
-  const now = looked.result.light?.brightness;
   // The lamp aims at the view's height only when it is moved, so it is always asked; no distance, which would pin it.
-  return callShadowBox<State>(Tool, "light", now !== undefined && BoxLamps.includes(now) ? { brightness: boxLamp(view) } : {});
+  return callShadowBox<State>(Tool, "light", lampFor(view, looked.result.light));
 }
 
 /**

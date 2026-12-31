@@ -26,7 +26,7 @@ const Front = 90;
 const Places: Record<BoxView, { height: number; distance: number; above: number }> = {
   whole: { height: 0.9, distance: 3, above: 5 },
   head: { height: 1.6, distance: 0.95, above: 3 },
-  face: { height: 1.58, distance: 0.6, above: 0 },
+  face: { height: 1.64, distance: 0.4, above: 0 },
   torso: { height: 1.25, distance: 1.4, above: 5 },
   hands: { height: 0.85, distance: 1.2, above: 10 },
   legs: { height: 0.55, distance: 1.8, above: 5 },
@@ -34,16 +34,33 @@ const Places: Record<BoxView, { height: number; distance: number; above: number 
 };
 /** The man's body is taller: his view's heights over the woman's. */
 const ManTaller = 1.07;
+/** His face up close, where the taller height alone would look over his brow. */
+const ManFace = { height: 1.7, distance: 0.45 };
 
 export function boxPlace(view: BoxView, gender: CharacterGender): BoxPlace {
   const p = Places[view];
-  return { around: Front, above: p.above, distance: p.distance, height: Math.round(p.height * (gender === "male" ? ManTaller : 1) * 100) / 100, right: 0 };
+  const man = view === "face" ? ManFace : { height: Math.round(p.height * ManTaller * 100) / 100, distance: p.distance };
+  const { height, distance } = gender === "male" ? man : p;
+  return { around: Front, above: p.above, distance, height, right: 0 };
 }
 
-/** The lamp's brightness for a view, in lumen: the box's own 4,000 washes out a face up close (ND0, 2026-12-28). */
-export const boxLamp = (view: BoxView): number => (view === "face" || view === "head" ? 1200 : view === "whole" ? 4000 : 2000);
-/** Every brightness EDGEnpc sets: a lamp at any other is the player's, and stays. */
-export const BoxLamps = [...new Set(BoxViews.map(boxLamp))];
+/**
+ * The lamp's brightness for a view, in lumen. The box stands the lamp about 2.5 m from a person, where its own 4,000 washes
+ * out skin and even 1,200 does (seen in the game, 2026-12-30).
+ */
+export const boxLamp = (view: BoxView): number => (view === "face" || view === "head" ? 300 : view === "hands" ? 500 : 700);
+/** Where the lamp stands: near the front and low, so the brow doesn't shade the eyes. */
+export const LampPlace = { around: 75, above: 20 };
+
+/** The lamp as the Shadow Box opens with it (its app/box.mjs). */
+const BoxOwn = { around: 65, above: 45, brightness: 4000 };
+
+/** What to ask of the lamp for a view. A brightness or a place that is neither the box's own nor EDGEnpc's is the player's, and stays. */
+export function lampFor(view: BoxView, now: { around?: number; above?: number; brightness?: number } = {}): { around?: number; above?: number; brightness?: number } {
+  const bright = now.brightness === BoxOwn.brightness || BoxViews.some((v) => boxLamp(v) === now.brightness);
+  const placed = [BoxOwn, LampPlace].some((p) => p.around === now.around && p.above === now.above);
+  return { ...(placed ? LampPlace : {}), ...(bright ? { brightness: boxLamp(view) } : {}) };
+}
 
 /** The view for a Body and Face control, by its slot in the game's creator. */
 export function viewOfControl(slot: string): BoxView {

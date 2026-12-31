@@ -32,7 +32,8 @@ check("every view a place the box can take, the man's higher", core.BoxViews.eve
   const m = core.boxPlace(v, "male");
   return w.distance >= 0.05 && w.distance <= 6.7 && w.above >= -60 && w.above <= 90 && m.height >= w.height;
 }));
-check("the lamp down for the face", core.boxLamp("face") < core.boxLamp("whole") && core.boxLamp("whole") === 4000);
+check("the lamp down for the face, and never the box's own 4,000", core.boxLamp("face") < core.boxLamp("whole") && core.boxLamp("whole") < 1200);
+check("the man's face not looked over", core.boxPlace("face", "male").height - core.boxPlace("face", "female").height < 0.08);
 
 // ---- the design's key, and the previews kept ---------------------------------------------------------------------------
 const made = core.newCharacter({ name: "Night market fixer", gender: "female", version: "check" });
@@ -65,7 +66,7 @@ check("another version or other game files, another key", core.designKey(core.re
 
 // ---- what the Shadow Box is asked ------------------------------------------------------------------------------------
 const asked = [];
-const box = { open: false, by: "", title: "", objects: [], time: "stopped", note: "", light: { brightness: 4000 } };
+const box = { open: false, by: "", title: "", objects: [], time: "stopped", note: "", light: { around: 65, above: 45, brightness: 4000 } };
 const server = http.createServer((req, res) => {
   let body = "";
   req.on("data", (d) => (body += d));
@@ -73,7 +74,7 @@ const server = http.createServer((req, res) => {
     const { call, args, editor } = JSON.parse(body);
     asked.push({ call, args, editor });
     if (call === "show") Object.assign(box, { open: true, objects: args[0].map((o) => ({ key: o.key, title: o.title, by: editor, entityId: "1" })), time: args[1].time });
-    if (call === "light" && args[0].brightness !== undefined) box.light.brightness = args[0].brightness;
+    if (call === "light") Object.assign(box.light, args[0]);
     res.end(JSON.stringify({ ok: true, result: box }));
   });
 });
@@ -88,6 +89,7 @@ const show = asked.find((a) => a.call === "show");
 check("shown as EDGEnpc's, by the .ent, its archive swapped in, time running", show?.editor === "EDGEnpc" && show.args[0][0].entity === npc.entity && show.args[1].files[0] === npc.archive && show.args[1].time === "running");
 check("a new one seen whole, from the front", asked.find((a) => a.call === "look")?.args[0].around === 90 && names() === "state,show,look,light");
 await core.showNpcInBox(npc);
+check("the box's own lamp brought to the front and turned down", JSON.stringify(box.light) === JSON.stringify({ ...core.LampPlace, brightness: core.boxLamp("whole") }), JSON.stringify(box.light));
 check("shown again, the view is left where it was", names() === "state,show");
 await core.showNpcInBox(npc, "feet");
 check("unless a view is asked", names() === "state,show,look,light" && box.light.brightness === core.boxLamp("feet"));
@@ -95,7 +97,10 @@ await core.lookInBox("face", "female");
 check("a close-up turns the lamp down, and never pins it with a distance", box.light.brightness === core.boxLamp("face") && asked.every((a) => a.call !== "light" || !("distance" in a.args[0])));
 box.light.brightness = 2600;
 await core.lookInBox("whole", "female");
-check("a lamp the player set stays", box.light.brightness === 2600);
+check("a brightness the player set stays", box.light.brightness === 2600);
+box.light = { around: 200, above: 60, brightness: 700 };
+await core.lookInBox("face", "female");
+check("a lamp the player moved stays where it is, its brightness still set for the view", box.light.around === 200 && box.light.above === 60 && box.light.brightness === core.boxLamp("face"), JSON.stringify(box.light));
 check("in the box by its own key only", core.isInBox(box, "one") && !core.isInBox(box, "two") && !core.isInBox({ ...box, open: false }, "one"));
 server.close();
 server.closeAllConnections();

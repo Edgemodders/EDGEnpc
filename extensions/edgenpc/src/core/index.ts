@@ -29,7 +29,7 @@ export {
 export { characterWardrobe, dress, dressIn, dressedWords, wornOf, type DressPick, type DressResult, type Worn } from "./dress";
 export { addCharacterToProject, npcNames, npcParts, NpcBase, NpcError, NpcFaceGraph, type NpcAddRequest, type NpcAddResult, type NpcNames, type NpcPart } from "./npc";
 export { designKey, packNpcPreview, previewDir, previewName, prunePreviews, PreviewMod, type NpcPreview } from "./boxPreview";
-export { boxLamp, BoxLamps, boxPlace, BoxViews, boxViewWords, viewOfClothes, viewOfControl, type BoxPlace, type BoxView } from "./boxViews";
+export { boxLamp, boxPlace, lampFor, LampPlace, BoxViews, boxViewWords, viewOfClothes, viewOfControl, type BoxPlace, type BoxView } from "./boxViews";
 export { isInBox, lookInBox, npcKey, showNpcInBox } from "../shadowBox/npcBox";
 export { addCharacterToLibrary, type CharacterLibraryResult } from "./characterLibrary";
 export { projectCharacters, type ProjectCharacter } from "./projectCharacters";
