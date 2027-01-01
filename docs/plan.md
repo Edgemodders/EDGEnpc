@@ -131,7 +131,7 @@ CyberTrim itself stays GPL-3.0.
 | Proposed stage | What | Notes |
 |---|---|---|
 | **NMa Read a clothing mod** | A mod's pieces, colors, slots, sizes and refits, from a file, a folder or EDGEdeck's library | **Built 2026-12-29**, below. Reads through REDbridge (`archive.openMod`, `archive.extractFromMod`): no Python |
-| **NMb Trim a mod** | The checklist with the size before and after, many mods at once, a smaller copy saved; the original is never changed. Tools for assistants with it | Asked of EDGEdeck as [#22](https://github.com/Edgemodders/EDGEdeck/issues/22) (2026-12-29), with NMa's reader shared; here if EDGEdeck doesn't take it |
+| **NMb Trim a mod** | The checklist with the size before and after, many mods at once, a smaller copy saved; the original is never changed. Tools for assistants with it | Asked of EDGEdeck as [#22](https://github.com/Edgemodders/EDGEdeck/issues/22) (2026-12-29), with NMa's reader shared; its plan agreed there 2026-12-31. For it the reader gives, when asked (`files: true`), which files each piece, color and body needs, what is needed whatever is worn, and what can't be placed (`ModFileLists` in `clothingMod.ts`, 2026-12-31; NMc needs the same). Here if EDGEdeck doesn't take it |
 | **NMc Modded clothes in the Wardrobe** | An NPC wears clothes picked from several mods, and only what it wears goes into the project with it | The owner's use case, 2026-12-29; its shape below. Until then this row said the mod is only named as a requirement |
 
 Order: the owner's tests first (ND's trial in the game, NP3, NP2), then NMc, then NE; NMb is EDGEdeck's to schedule. NMb must not drop a file that only another mod uses without a

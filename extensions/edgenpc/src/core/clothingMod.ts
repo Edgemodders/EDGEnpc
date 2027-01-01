@@ -2,9 +2,10 @@
 // and body refits, from its download, its folder or EDGEdeck's library. Reads only: the mod is never changed.
 //
 // Ported in part from CyberTrim by ratstick (https://github.com/ratstick/CyberTrim), with the author's permission: the
-// archive index's layout, how a path with {body} and {gender} in it finds its files, and one piece per entity. Different
-// here: TweakXL's yaml is read by a yaml parser, so colors written over several lines count; the files' own structure is
-// read through REDbridge, so one entity holding several pieces is told apart, and so are refits chosen by "body=".
+// archive index's layout, how a path with {body} and {gender} in it finds its files, one piece per entity, and the
+// files a color needs of its meshes. Different here: TweakXL's yaml is read by a yaml parser, so colors written over
+// several lines count; the files' own structure is read through REDbridge, so one entity holding several pieces is told
+// apart, and so are refits chosen by "body=" and which component asks a mesh for which color.
 
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -29,6 +30,8 @@ export interface ModColor {
   /** The color in the mod's own words, such as "red" or "red / gold". */
   label: string;
   appearance: string;
+  /** With `files`: every file this color needs, for every body. */
+  fileHashes?: string[];
 }
 
 export interface ModRefit {
@@ -36,6 +39,8 @@ export interface ModRefit {
   body: string;
   files: number;
   bytes: number;
+  /** With `files`, on a piece: every file the piece needs on this body, in every color; base_body's where it has none of its own. */
+  fileHashes?: string[];
 }
 
 export interface ModPiece {
@@ -51,6 +56,25 @@ export interface ModPiece {
   /** What its files take in the archives, files shared with other pieces counted too. */
   bytes: number;
   notes: string[];
+  /** With `files`: all its files, and those it needs on a body it has no refit for. */
+  fileHashes?: string[];
+  otherBodyHashes?: string[];
+  /** With `files`: something it uses couldn't be read or told, so it may need files of the mod that its lists don't have. */
+  unsure?: boolean;
+}
+
+/**
+ * Which files hang on what, asked for with `readClothingMod(call, sources, { files: true })`. Files are their hashes, in
+ * decimal. A file is needed when `always` has it, or when a kept piece has a kept color AND a kept body that both list it
+ * (a body the piece has no refit for: its otherBodyHashes). Every other listed file can go; `unplaced` can't be told.
+ */
+export interface ModFileLists {
+  /** Each file's path, where it is known. */
+  paths: Record<string, string>;
+  /** Needed whatever is worn: what the .xl files name, and what the yaml names outside its clothes (icons, other items). */
+  always: string[];
+  /** Files nothing here was seen to use, and files without a name that nothing leads to. */
+  unplaced: string[];
 }
 
 export interface ClothingMod {
@@ -68,6 +92,7 @@ export interface ClothingMod {
   /** Files no piece here uses. Another mod may, and those at the game's own paths replace the game's. */
   unused: { files: number; bytes: number; replacing: number };
   notes: string[];
+  lists?: ModFileLists;
 }
 
 const Format = 1;
@@ -118,11 +143,15 @@ export function readYaml(text: string): Json {
   return doc.toJS({ maxAliasCount: 1000 }) ?? {};
 }
 
+const keysIn = (x: Json): string[] => (Array.isArray(x) ? x.flatMap(keysIn) : isMap(x) ? [...Object.keys(x), ...Object.values(x).flatMap(keysIn)] : []);
+
 type Values = Record<string, string>;
 const isMap = (x: unknown): x is Record<string, Json> => !!x && typeof x === "object" && !Array.isArray(x);
 const listOf = (x: unknown): Json[] => (Array.isArray(x) ? x : x === undefined || x === null || x === "" ? [] : [x]);
 /** ${color} and $(color) filled in. */
 export const fillIn = (s: string, values: Values) => s.replace(/\$[({]([\w.]+)[)}]/g, (all, key: string) => values[key] ?? all);
+const fillAll = (x: Json, values: Values): Json =>
+  typeof x === "string" ? fillIn(x, values) : Array.isArray(x) ? x.map((v) => fillAll(v, values)) : isMap(x) ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, fillAll(v, values)])) : x;
 const templated = (s: string) => /\$[({]/.test(s);
 
 interface Block {
@@ -147,8 +176,8 @@ function blocksOf(text: string): Block[] {
 
 // ---- paths with {body} and {gender} in them ---------------------------------------------------------------------------
 
-/** The files an ArchiveXL path such as *mod\{body}\{gender}_boots.mesh stands for, each with its {body}. */
-export function expandPath(template: string, names: Iterable<string>): { name: string; body?: string }[] {
+/** The files an ArchiveXL path such as *mod\{body}\{gender}_boots.mesh stands for, each with its {body} and its other parts. */
+export function expandPath(template: string, names: Iterable<string>): { name: string; body?: string; rest: string }[] {
   let body = false;
   const rx = template
     .replace(/^\*/, "")
@@ -161,15 +190,19 @@ export function expandPath(template: string, names: Iterable<string>): { name: s
         body = true;
         return again ? "\\k<body>" : "(?<body>[^\\\\]+?)";
       }
-      if (part === "{gender}") return "[mw]";
-      return part.startsWith("{") ? "[^\\\\]*?" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (part === "{gender}") return "([mw])";
+      return part.startsWith("{") ? "([^\\\\]*?)" : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     })
     .join("");
   const match = new RegExp(`^${rx}$`);
-  const out: { name: string; body?: string }[] = [];
+  const out: { name: string; body?: string; rest: string }[] = [];
   for (const name of names) {
     const m = match.exec(name);
-    if (m) out.push({ name, ...(m.groups?.body ? { body: m.groups.body } : {}) });
+    if (!m) continue;
+    const of = m.groups?.body;
+    const parts = m.slice(1);
+    if (of) parts.splice(parts.indexOf(of), 1);
+    out.push({ name, ...(of ? { body: of } : {}), rest: parts.join("|") });
   }
   return out;
 }
@@ -196,14 +229,92 @@ const lookKey = (name: string) => name.split(/[!&?]/)[0].toLowerCase();
 const bodyIn = (name: string) => /[&?]body=([\w.-]+)/i.exec(name)?.[1].toLowerCase();
 const cname = (x: Json): string => (typeof x === "string" ? x : typeof x?.$value === "string" ? x.$value : "");
 
+/** A component's mesh and the mesh appearance it asks for, such as *{variant}; without a mesh, an override of a component's. */
+interface Use {
+  component: string;
+  meshes: string[];
+  look: string;
+}
+
 interface FileRefs {
   always: Set<string>;
+  uses?: Use[];
   /** A root .ent's or an .app's appearances. */
-  looks?: { name: string; refs: Set<string>; /** The .app's appearance a root .ent's leads to. */ to?: string }[];
+  looks?: { name: string; refs: Set<string>; uses: Use[]; /** The .app's appearance a root .ent's leads to. */ to?: string }[];
+  /** A mesh's own paths and each of its appearances', when they can be told apart. */
+  mesh?: { fixed: Set<string>; colors: Map<string, Set<string>> };
+}
+
+function usesIn(x: Json, out: Use[] = []): Use[] {
+  if (Array.isArray(x)) for (const v of x) usesIn(v, out);
+  else if (x && typeof x === "object") {
+    const look = cname(x.meshAppearance).toLowerCase();
+    if (x.meshAppearance !== undefined) {
+      const meshes = [...pathsIn(x)].filter((p) => p.startsWith("#") || /\.(mesh|morphtarget)$/.test(p));
+      if (meshes.length || (look && look !== "none")) out.push({ component: cname(x.componentName ?? x.name).toLowerCase(), meshes, look });
+    }
+    for (const v of Object.values(x)) usesIn(v, out);
+  }
+  return out;
+}
+
+/** What each of a mesh's appearances needs by itself. Nothing when that can't be told: then the mesh counts as a whole. */
+function meshColors(json: Json): FileRefs["mesh"] {
+  const { appearances, localMaterialBuffer, localMaterialInstances, preloadLocalMaterialInstances, externalMaterials, preloadExternalMaterials, ...rest } = json?.Data?.RootChunk ?? {};
+  const local = [localMaterialBuffer?.materials, localMaterialInstances, preloadLocalMaterialInstances].map(listOf);
+  const outside = [externalMaterials, preloadExternalMaterials].map(listOf);
+  const materials = new Map<string, Set<string>>();
+  for (const e of listOf(rest.materialEntries)) {
+    const held = (Number(e?.isLocalInstance) ? local : outside).map((l) => l[e?.index]).filter((m) => m !== undefined && m !== null);
+    const paths = pathsIn(held);
+    // ArchiveXL's own material templates, filled in for each color as the game runs, are not told apart.
+    if (!held.length || [...paths].some((p) => p.startsWith("*") || p.includes("{"))) return undefined;
+    const name = cname(e.name).toLowerCase();
+    materials.set(name, new Set([...(materials.get(name) ?? []), ...paths]));
+  }
+  const spare = new Set(materials.keys());
+  const colors = new Map<string, Set<string>>();
+  for (const a of listOf(appearances)) {
+    const d = a?.Data ?? a;
+    const name = cname(d?.name).toLowerCase();
+    const chunks = listOf(d?.chunkMaterials).map((c) => cname(c).toLowerCase());
+    if (!name || !chunks.length || chunks.some((c) => !materials.has(c))) return undefined;
+    const needs = colors.get(name) ?? new Set<string>();
+    for (const c of chunks) {
+      spare.delete(c);
+      for (const p of materials.get(c)!) needs.add(p);
+    }
+    colors.set(name, needs);
+  }
+  const fixed = pathsIn({ rest, more: json?.Data?.EmbeddedFiles });
+  for (const m of spare) for (const p of materials.get(m)!) fixed.add(p);
+  // Anything else the file names, wherever it is, goes with every color.
+  const told = new Set([...materials.values()].flatMap((m) => [...m]));
+  for (const p of pathsIn(json)) if (!told.has(p)) fixed.add(p);
+  return colors.size ? { fixed, colors } : undefined;
+}
+
+/** The mesh appearances a name such as *{variant.1}_dark asks for, for an item's appearance such as boots_!red+gold. */
+function asksFor(look: string, appearance: string, names: Iterable<string>): string[] {
+  if (!look.startsWith("*")) return [...names].filter((n) => n === look);
+  const variant = /!([^&?]*)/.exec(appearance.toLowerCase())?.[1] ?? "";
+  if (look.includes("{variant") && (!variant || templated(variant))) return [];
+  const parts = variant.split("+");
+  const plain = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rx = look.slice(1).split(/(\{[^}]*\})/).map((p) => {
+    if (!p.startsWith("{")) return plain(p);
+    if (p === "{variant}") return plain(variant);
+    const n = /^\{variant\.(\d+)\}$/.exec(p);
+    const part = n ? parts[Number(n[1]) - 1] : undefined;
+    return part === undefined ? ".*" : plain(part);
+  });
+  const match = new RegExp(`^${rx.join("")}$`);
+  return [...names].filter((n) => match.test(n));
 }
 
 function refsOf(json: Json, ext: string): FileRefs {
   const root = json?.Data?.RootChunk ?? {};
+  if (ext === "mesh") return { always: pathsIn(json), mesh: meshColors(json) };
   if (ext !== "ent" && ext !== "app") return { always: pathsIn(json) };
   const { appearances, ...rest } = root;
   const looks = listOf(appearances).map((a) => {
@@ -211,9 +322,9 @@ function refsOf(json: Json, ext: string): FileRefs {
     const name = cname(d?.name);
     // An entity's look that names none leads to the .app's look of its own name.
     const to = cname(d?.appearanceName);
-    return { name, refs: pathsIn(d), ...(ext === "ent" ? { to: to && to !== "None" ? to : name } : {}) };
+    return { name, refs: pathsIn(d), uses: usesIn(d), ...(ext === "ent" ? { to: to && to !== "None" ? to : name } : {}) };
   });
-  return { always: pathsIn({ rest, more: json?.Data?.EmbeddedFiles }), ...(looks.length ? { looks } : {}) };
+  return { always: pathsIn({ rest, more: json?.Data?.EmbeddedFiles }), uses: usesIn(rest), ...(looks.length ? { looks } : {}) };
 }
 
 // ---- the mod's files ------------------------------------------------------------------------------------------------
@@ -256,6 +367,28 @@ const stampOf = (sources: string[]) =>
 /** The files a piece's textures and meshes hang on; the rest hold no paths worth following. */
 const Readable = /\.(ent|app|mesh|morphtarget|mi|mlsetup|mltemplate|remt|mt|inkatlas|csv|effect|particle)$/;
 
+interface Walk {
+  files: Set<string>;
+  refits: Map<string, Set<string>>;
+  notes: Set<string>;
+  uses: Use[];
+  unsure: boolean;
+}
+
+/** The looks a body gets: its own "body=" look where there is one, otherwise the one without. */
+function looksOn<T extends { name: string }>(looks: T[], body: string): T[] {
+  const groups = new Map<string, T[]>();
+  for (const l of looks) {
+    const key = l.name.toLowerCase().replace(/[&?]body=[\w.-]+/, "");
+    groups.set(key, [...(groups.get(key) ?? []), l]);
+  }
+  const out = [...groups.values()].flatMap((g) => {
+    const own = g.filter((l) => bodyIn(l.name) === body);
+    return own.length ? own : g.filter((l) => !bodyIn(l.name));
+  });
+  return out.length ? out : looks;
+}
+
 class ModFiles {
   /** Every file's hash by its path, lowercase. */
   readonly names = new Map<string, string>();
@@ -271,6 +404,31 @@ class ModFiles {
 
   get unnamedCount(): number {
     return this.unnamed.size;
+  }
+
+  /** A file's hash; one the mod has without a name goes by "#" and its number. */
+  hashOf(name: string): string {
+    return name.startsWith("#") ? name.slice(1) : (this.names.get(name) ?? "");
+  }
+
+  hashes(names: Iterable<string>): string[] {
+    return [...new Set([...names].map((n) => this.hashOf(n)).filter(Boolean))];
+  }
+
+  /** Every file in the mod, as a hash. */
+  get all(): string[] {
+    return [...this.bytes.keys()];
+  }
+
+  private readonly found = new Map<string, { name: string; body?: string; rest: string }[]>();
+  private foundIn = -1;
+  filesAt(p: string): { name: string; body?: string; rest: string }[] {
+    if (!p.includes("{") && !p.startsWith("*")) return this.names.has(p) ? [{ name: p, rest: "" }] : [];
+    if (this.foundIn !== this.names.size) this.found.clear(); // a file got its name since
+    this.foundIn = this.names.size;
+    const hits = this.found.get(p) ?? expandPath(p, this.names.keys());
+    this.found.set(p, hits);
+    return hits;
   }
 
   async add(archive: string): Promise<void> {
@@ -335,9 +493,12 @@ class ModFiles {
 
   /**
    * Every file of the mod reached from a root .ent through the looks asked for, and each refit's own. A look that can't
-   * be found counts every look, so nothing a piece needs is ever left out.
+   * be found counts every look, so nothing a piece needs is ever left out. `body`: only what that body needs. `only`: for
+   * some meshes, the paths to follow instead of all of theirs.
    */
-  async walk(root: string, looks: string[]): Promise<{ files: Set<string>; refits: Map<string, Set<string>>; notes: Set<string> }> {
+  async walk(root: string, looks?: string[], { body: on, only }: { body?: string; only?: Map<string, Set<string>> } = {}): Promise<Walk> {
+    const uses: Use[] = [];
+    let unsure = false;
     const files = new Set<string>();
     const refits = new Map<string, Set<string>>();
     const notes = new Set<string>();
@@ -357,6 +518,7 @@ class ModFiles {
         files.add(name);
         const refs = this.refs.get(name);
         if (!refs) {
+          if (Readable.test(name)) unsure = true;
           if (Readable.test(name)) notes.add(`${path.win32.basename(name)} couldn't be read, so what it uses isn't counted.`);
           continue;
         }
@@ -365,31 +527,89 @@ class ModFiles {
             const p = said.startsWith("#") ? this.byHash.get(said.slice(1)) : said;
             if (!p) {
               lost.add(said);
+              if (this.unnamed.has(said.slice(1))) files.add(said);
               continue;
             }
-            const hits = p.includes("{") || p.startsWith("*") ? expandPath(p, this.names.keys()) : this.names.has(p) ? [{ name: p }] : [];
-            for (const hit of hits as { name: string; body?: string }[]) {
+            let hits = this.filesAt(p);
+            if (on !== undefined && hits.some((h) => h.body)) {
+              // A body without a file of its own gets base_body's; without that one too, which it gets can't be told.
+              hits = hits.filter((h) => {
+                const same = hits.filter((x) => x.rest === h.rest);
+                const gets = [on, "base_body"].find((b) => same.some((x) => x.body === b));
+                return !gets || h.body === gets;
+              });
+            }
+            for (const hit of hits) {
               const body = hit.body ?? more.body;
               if (body && /\.(mesh|morphtarget|ent)$/.test(hit.name)) refit(body, hit.name);
               next.push({ name: hit.name, ...(more.looks && hit.name.endsWith(".app") ? { looks: more.looks } : {}) });
             }
           }
         };
-        follow(refs.always);
+        follow(only?.get(name) ?? refs.always);
+        uses.push(...(refs.uses ?? []));
         if (!refs.looks) continue;
         const keys = new Set((want ?? []).map(lookKey));
         const mine = refs.looks.filter((l) => keys.has(lookKey(l.name)));
         if (want && !mine.length) notes.add(`${path.win32.basename(name)} has no look named ${[...keys].join(" or ")}: all its looks are counted.`);
-        for (const l of mine.length ? mine : refs.looks) follow(l.refs, { ...(l.to ? { looks: [l.to] } : {}), body: bodyIn(l.name) });
+        const worn = mine.length ? mine : refs.looks;
+        for (const l of on === undefined ? worn : looksOn(worn, on)) {
+          uses.push(...l.uses);
+          follow(l.refs, { ...(l.to ? { looks: [l.to] } : {}), body: bodyIn(l.name) });
+        }
       }
     }
     if (lost.size) notes.add(`${lost.size} ${lost.size === 1 ? "file" : "files"} it uses can't be told: another mod's, or saved without a name. Its refits and size may be more than shown.`);
-    return { files, refits, notes };
+    return { files, refits, notes, uses, unsure: unsure || lost.size > 0 };
+  }
+
+  /**
+   * For an item's appearance, the paths to follow in each mesh it reaches that holds several colors. A mesh is left out of
+   * the answer, so counted whole, whenever one of the components using it asks for a color the mesh doesn't have.
+   */
+  onlyFor({ files, uses }: Walk, appearance: string): Map<string, Set<string>> {
+    const users = new Map<string, Use[]>();
+    const components = new Set<string>();
+    for (const u of uses) {
+      if (!u.meshes.length) continue;
+      components.add(u.component);
+      for (const said of u.meshes) {
+        const p = said.startsWith("#") ? this.byHash.get(said.slice(1)) : said;
+        for (const { name } of p ? this.filesAt(p) : []) {
+          // A morphtarget's look is its mesh's.
+          const meshes = name.endsWith(".mesh") ? [name] : [...(this.refs.get(name)?.always ?? [])].flatMap((m) => (m.startsWith("#") ? (this.byHash.get(m.slice(1)) ?? []) : m)).filter((m) => m.endsWith(".mesh"));
+          for (const m of meshes) users.set(m, [...(users.get(m) ?? []), u]);
+        }
+      }
+    }
+    const overrides = uses.filter((u) => !u.meshes.length);
+    const out = new Map<string, Set<string>>();
+    for (const mesh of files) {
+      const own = users.get(mesh);
+      const parts = this.refs.get(mesh)?.mesh;
+      if (!own || !parts || parts.colors.size < 2) continue;
+      const mine = new Set(own.map((u) => u.component));
+      // An override left at "default" hides parts of the mesh and keeps the component's own color, unless the mesh has a
+      // look of that name: a published mod's eight colors all have one.
+      const asked = new Set([...own, ...overrides.filter((o) => mine.has(o.component) && (o.look !== "default" || parts.colors.has("default")))].map((u) => u.look));
+      const kept = new Set<string>();
+      let told = true;
+      for (const look of asked) {
+        const hits = asksFor(look, appearance, parts.colors.keys());
+        if (!hits.length) told = false;
+        for (const h of hits) kept.add(h);
+      }
+      if (!told) continue;
+      // An override of a component that isn't here could mean any of them.
+      for (const o of overrides) if (!components.has(o.component)) for (const h of asksFor(o.look, appearance, parts.colors.keys())) kept.add(h);
+      out.set(mesh, new Set([...parts.fixed, ...[...kept].flatMap((k) => [...parts.colors.get(k)!])]));
+    }
+    return out;
   }
 
   sizeOf(names: Iterable<string>): number {
     let n = 0;
-    for (const name of names) n += this.bytes.get(this.names.get(name) ?? "") ?? 0;
+    for (const name of names) n += this.bytes.get(this.hashOf(name)) ?? 0;
     return n;
   }
 }
@@ -414,9 +634,9 @@ const Clothing = /^Items\.Generic(\w+)Clothing$/;
 
 /**
  * Reads a clothing mod: `sources` is its download or folder, and any separate refit downloads after it. The game's own
- * records say where an item built on one of them is worn.
+ * records say where an item built on one of them is worn. `files`: with the lists of which files hang on what (ModFileLists).
  */
-export async function readClothingMod(call: Call, sources: string[], opts: { log?: (line: string) => void } = {}): Promise<ClothingMod> {
+export async function readClothingMod(call: Call, sources: string[], opts: { log?: (line: string) => void; files?: boolean } = {}): Promise<ClothingMod> {
   if (!sources.length) throw new ClothingModError("Name a mod's file or folder.");
   const from = sources.map((s) => path.resolve(s));
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "edgenpc-mod-"));
@@ -448,6 +668,11 @@ export async function readClothingMod(call: Call, sources: string[], opts: { log
       const base = typeof b.map.$base === "string" ? byRecord.get(b.map.$base.toLowerCase()) : undefined;
       return base && base !== b && depth < 12 ? inherited(base, key, depth + 1) : undefined;
     };
+    /** Every path a record's yaml names, its own and those it takes over from the mod's other records. */
+    const pathsOf = (b: Block, values: Values, depth = 0): Set<string> => {
+      const base = typeof b.map.$base === "string" ? byRecord.get(b.map.$base.toLowerCase()) : undefined;
+      return new Set([...pathsIn(fillAll(b.map, values)), ...(base && base !== b && depth < 12 ? pathsOf(base, { ...base.instances[0], ...values }, depth + 1) : [])]);
+    };
     const gameBase = (b: Block, depth = 0): string | undefined => {
       const base = typeof b.map.$base === "string" ? b.map.$base : undefined;
       const mine = base && byRecord.get(base.toLowerCase());
@@ -466,8 +691,9 @@ export async function readClothingMod(call: Call, sources: string[], opts: { log
         notes.push(`${path.basename(f)} couldn't be read.`);
         continue;
       }
-      for (const p of pathsIn(xl)) named.add(p);
-      const tables = [...pathsIn(xl)];
+      // A path is a key too, where one file is put on others (resource: patch).
+      const tables = [...pathsIn([xl, keysIn(xl)])];
+      for (const p of tables) named.add(p);
       for (const p of tables) files.meet(p);
       const onscreens = xl?.localization?.onscreens;
       const english = pathsIn(isMap(onscreens) ? (onscreens["en-us"] ?? Object.values(onscreens)[0]) : onscreens);
@@ -554,11 +780,21 @@ export async function readClothingMod(call: Call, sources: string[], opts: { log
       const refits = new Map<string, Set<string>>();
       // An entity's name can hold the color too: each is its own root.
       const roots = new Map<string, Set<string>>();
-      let c = 0;
+      const worn: { color: ModColor; entity: string; extra: Set<string> }[] = [];
       for (const b of d.blocks) for (const values of b.instances) {
         const entity = fillIn(d.entity, values);
-        roots.set(entity, (roots.get(entity) ?? new Set<string>()).add(d.colors[c++].appearance));
+        const color = d.colors[worn.length];
+        roots.set(entity, (roots.get(entity) ?? new Set<string>()).add(color.appearance));
+        // The icon's atlas and anything else the yaml names by its path.
+        const extra = new Set<string>();
+        for (const p of pathsOf(b, values)) {
+          files.meet(p);
+          if (files.names.has(p)) for (const f of (await files.walk(p)).files) extra.add(f);
+        }
+        for (const f of extra) reached.add(f);
+        worn.push({ color, entity, extra });
       }
+      let unsure = false;
       for (const [entity, looks] of roots) {
         const ent = factories.get(entity.toLowerCase());
         if (templated(entity)) said.add(`Its entity ${entity} has a part the yaml doesn't fill in.`);
@@ -568,6 +804,7 @@ export async function readClothingMod(call: Call, sources: string[], opts: { log
           const w = await files.walk(ent, [...looks].filter(Boolean));
           for (const f of w.files) reached.add(f);
           for (const n of w.notes) said.add(n);
+          unsure ||= w.unsure;
           for (const [body, names] of w.refits) {
             for (const n of names) {
               refits.set(body, (refits.get(body) ?? new Set<string>()).add(n));
@@ -576,25 +813,65 @@ export async function readClothingMod(call: Call, sources: string[], opts: { log
           }
         }
       }
-      for (const b of d.blocks) for (const values of b.instances) {
-        // The icon's atlas and anything else the yaml names by its path.
-        for (const p of pathsIn(b.map)) {
-          const full = fillIn(p, values);
-          files.meet(full);
-          if (files.names.has(full)) for (const f of (await files.walk(full, [])).files) reached.add(f);
-        }
-      }
       for (const f of reached) used.add(f);
-      pieces.push({
+      const piece: ModPiece = {
         name, ...(d.slot ? { slot: d.slot } : {}), placement: [...d.placement], entity: d.entity, colors: d.colors,
         refits: total(refits, files), files: reached.size, bytes: files.sizeOf(reached), notes: [...said],
-      });
+      };
+      pieces.push(piece);
+      if (!opts.files) continue;
+      for (const { color, entity, extra } of worn) {
+        const mine = new Set(extra);
+        const ent = factories.get(entity.toLowerCase());
+        if (ent && files.names.has(ent)) {
+          const looks = [color.appearance].filter(Boolean);
+          const only = files.onlyFor(await files.walk(ent, looks), color.appearance);
+          for (const f of (await files.walk(ent, looks, { only })).files) mine.add(f);
+        }
+        color.fileHashes = files.hashes(mine);
+      }
+      const on = async (body: string) => {
+        const mine = new Set(worn.flatMap((w) => [...w.extra]));
+        for (const [entity, looks] of roots) {
+          const ent = factories.get(entity.toLowerCase());
+          if (ent && files.names.has(ent)) for (const f of (await files.walk(ent, [...looks].filter(Boolean), { body })).files) mine.add(f);
+        }
+        return files.hashes(mine);
+      };
+      for (const r of piece.refits) r.fileHashes = await on(r.body);
+      piece.otherBodyHashes = await on("");
+      piece.fileHashes = files.hashes(reached);
+      piece.unsure = unsure;
+    }
+
+    // What the mod needs whatever is worn. A factory's list of every entity is kept, not followed.
+    const always = new Set<string>();
+    const keep = async (p: string) => {
+      files.meet(p);
+      for (const { name } of files.filesAt(p)) for (const f of name.endsWith(".csv") ? [name] : (await files.walk(name)).files) always.add(f);
+    };
+    for (const p of named) await keep(p);
+    const clothes = new Set([...drafts.values()].flatMap((d) => d.blocks));
+    for (const b of blocks.filter((x) => !clothes.has(x))) for (const values of b.instances) {
+      for (const p of pathsOf(b, values)) await keep(p);
+      const entity = inherited(b, "entityName");
+      const ent = typeof entity === "string" && factories.get(fillIn(entity, values).toLowerCase());
+      if (ent) await keep(ent);
     }
     const order = (s?: string) => { const i = BaseSlots.findIndex((x) => x.id === s); return i < 0 ? BaseSlots.length : i; };
     pieces.sort((a, b) => order(a.slot) - order(b.slot) || a.name.localeCompare(b.name));
 
     if (files.unnamedCount) notes.push(`${files.unnamedCount} ${files.unnamedCount === 1 ? "file has" : "files have"} no name in the archive, so what ${files.unnamedCount === 1 ? "it is" : "they are"} for can't be told.`);
-    const spare = [...files.names.keys()].filter((n) => !used.has(n) && !named.has(n));
+    const spare = [...files.names.keys()].filter((n) => !used.has(n) && !always.has(n));
+    let lists: ModFileLists | undefined;
+    if (opts.files) {
+      const placed = new Set(files.hashes([...used, ...always]));
+      lists = {
+        paths: Object.fromEntries([...files.names].map(([n, hash]) => [hash, n])),
+        always: files.hashes(always),
+        unplaced: files.all.filter((h) => !placed.has(h)),
+      };
+    }
     return {
       format: Format,
       id: `${slug(path.basename(from[0]).replace(Packed, ""), "mod")}_${createHash("sha256").update(from[0].toLowerCase()).digest("hex").slice(0, 8)}`,
@@ -606,6 +883,7 @@ export async function readClothingMod(call: Call, sources: string[], opts: { log
       refits: total(everyRefit, files),
       unused: { files: spare.length, bytes: files.sizeOf(spare), replacing: spare.filter((n) => /^(base|ep1|engine)\\/.test(n)).length },
       notes,
+      ...(lists ? { lists } : {}),
     };
   } finally {
     fs.rmSync(work, { recursive: true, force: true });

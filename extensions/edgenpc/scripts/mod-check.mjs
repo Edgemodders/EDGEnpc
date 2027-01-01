@@ -89,16 +89,32 @@ if (make || process.argv.includes("--bridge")) {
     const copy = (root, p) => { const f = onDisk(root, inMod(p)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(boots, f); };
     for (const p of ["boots\\base_body\\m_boots.mesh", "boots\\ebb\\w_boots.mesh", "bag\\bag.mesh", "hat\\hat.mesh", "hat\\hat_ebb.mesh"]) copy(src, p);
     copy(refitSrc, "boots\\solo\\w_boots.mesh");
+    // The boots for a woman's own body hold the three colors themselves, each on a material of its own.
+    const colored = clone(mesh);
+    const root = colored.Data.RootChunk;
+    const [anyLook, anyEntry] = [root.appearances[0], root.materialEntries[0]];
+    const colors = ["red", "blue", "gold"];
+    for (const c of colors) {
+      fs.copyFileSync(texture, onDisk(src, inMod(`boots\\${c}_d.xbm`)));
+      await write(src, inMod(`boots\\${c}.mi`), JSON.parse(miText.replaceAll("leather_d", `${c}_d`)));
+    }
+    root.externalMaterials = colors.map((c) => ref(inMod(`boots\\${c}.mi`), "Default"));
+    root.materialEntries = colors.map((c, index) => ({ ...clone(anyEntry), index, isLocalInstance: 0, name: name(`${c}_mat`) }));
+    root.appearances = colors.map((c, i) => ({ HandleId: String(100 + i), Data: { ...clone(anyLook.Data), name: name(c), chunkMaterials: [name(`${c}_mat`)] } }));
+    await write(src, inMod("boots\\base_body\\w_boots.mesh"), colored);
 
     // The .app: the boots and the bag by a part's .ent each, the boots' with {body} and {gender} in its mesh's path (an
     // .app's own components save their paths as numbers, so mods keep such paths in an .ent), the hat's refit by a condition.
     const app = await game("base\\characters\\appearances\\player\\items\\feet\\s1_boots_01.app");
     const models = app.Data.RootChunk.appearances.slice();
     const allMeshes = (json, p) => JSON.parse(JSON.stringify(json).replace(/"base\\\\[^"]+\.mesh"/g, () => JSON.stringify(p)));
+    // What the editor leaves in an override that only hides parts of a mesh: the look "default", which the colored mesh lacks.
+    const hides = { $type: "appearanceAppearancePartOverrides", componentsOverrides: [{ $type: "appearancePartComponentOverrides", componentName: name("s1_067_pma_shoe__river3450"), meshAppearance: name("default"), chunkMask: "1", acceptDismemberment: 1, initialTransform: { $type: "QsTransform", Rotation: { $type: "Quaternion", i: 0, j: 0, k: 0, r: 1 }, Scale: { $type: "Vector4", W: 1, X: 1, Y: 1, Z: 1 }, Translation: { $type: "Vector4", W: 1, X: 0, Y: 0, Z: 0 } }, visualScale: { $type: "Vector3", X: 1, Y: 1, Z: 1 }, useCustomTransform: 0 }], partResource: ref("0") };
+    hides.partResource.DepotPath = { $type: "ResourcePath", $storage: "uint64", $value: "0" };
     const look = (called, meshPath, part) => { // one of the game's six looks, its meshes the mod's
       const { HandleId, Data } = models.shift();
       const d = meshPath ? allMeshes(Data, meshPath) : Data;
-      return { HandleId, Data: { ...d, name: name(called), partsValues: part ? [{ $type: "appearanceAppearancePart", resource: ref(part) }] : [], partsOverrides: [], resolvedDependencies: [], looseDependencies: [] } };
+      return { HandleId, Data: { ...d, name: name(called), partsValues: part ? [{ $type: "appearanceAppearancePart", resource: ref(part) }] : [], partsOverrides: part ? [hides] : [], resolvedDependencies: [], looseDependencies: [] } };
     };
     app.Data.RootChunk.appearances = [
       look("boots_", undefined, inMod("boots\\boots.ent")), look("bag_", undefined, inMod("bag\\bag.ent")), look("hat_", inMod("hat\\hat.mesh")), look("hat_&body=ebb", inMod("hat\\hat_ebb.mesh")),
@@ -108,7 +124,8 @@ if (make || process.argv.includes("--bridge")) {
     const row = ent.Data.RootChunk.appearances[0];
     const partEnt = await game("base\\characters\\garment\\player_equipment\\feet\\s1_067_pma_shoe__river.ent");
     await write(src, inMod("bag\\bag.ent"), allMeshes(partEnt, inMod("bag\\bag.mesh")));
-    await write(src, inMod("boots\\boots.ent"), allMeshes(partEnt, `*${inMod("boots\\{body}\\{gender}_boots.mesh")}`));
+    const byColor = JSON.parse(JSON.stringify(partEnt), (k, v) => (k === "meshAppearance" ? name("*{variant}") : v));
+    await write(src, inMod("boots\\boots.ent"), allMeshes(byColor, `*${inMod("boots\\{body}\\{gender}_boots.mesh")}`));
     ent.Data.RootChunk.appearances = ["boots_", "bag_", "hat_"].map((n) => ({ ...clone(row), name: name(n), appearanceName: name(n === "bag_" ? "None" : n), appearanceResource: ref(inMod("cmod.app")) }));
     await write(src, inMod("cmod.ent"), ent);
     const csv = await game("ep1\\gameplay\\factories\\items\\clothing.csv");
@@ -163,7 +180,7 @@ if (make || process.argv.includes("--bridge")) {
     const b = piece("feet");
     check("the boots' three colors, two of them over several lines, with the mod's own names", b?.colors.map((c) => c.record).join(",") === "Items.cmod_boots_red,Items.cmod_boots_blue,Items.cmod_boots_gold" && b.name === "Check Boots" && b.colors[1].name === "Check Boots blue" && b.colors[1].label === "blue", JSON.stringify(b?.colors[1]));
     check("the boots' refits by {body}", bodies(b) === "base_body 2, ebb 1", bodies(b));
-    check("the boots' material and texture counted, down through the mesh", b?.files === 8 && b.bytes > 0 && !b.notes.length, `${b?.files} files, ${b?.bytes} bytes ${b?.notes.join(" ")}`);
+    check("the boots' material and texture counted, down through the mesh", b?.files === 14 && b.bytes > 0 && !b.notes.length, `${b?.files} files, ${b?.bytes} bytes ${b?.notes.join(" ")}`);
     const h = piece("head");
     check("the hat's refit by its body= condition", bodies(h) === "ebb 1", bodies(h));
     check("one entity, several pieces: the hat doesn't count the boots' meshes", h?.files === 6 && !h.refits.some((r) => r.body === "base_body"), `${h?.files} files`);
@@ -175,6 +192,35 @@ if (make || process.argv.includes("--bridge")) {
     check("the file nobody uses, counted", m.unused.files === 1 && m.unused.replacing === 0, `${m.unused.files}`);
     const own = [...core.archiveSizes(path.join(archives, "cmod.archive")).values()].reduce((n, x) => n + x, 0);
     check("sizes from the archive's own list, together under the archive's size", own > 0 && own < m.archives[0].bytes, `${own} of ${m.archives[0].bytes}`);
+
+    // The lists of which files hang on what, for leaving parts out (EDGEdeck #22) and taking some along (NMc).
+    check("no lists unless asked for", !m.lists && !JSON.stringify(m).includes("Hashes"));
+    const l = await core.readClothingMod(call, [mod, path.join(data, "Check Refit")], { files: true });
+    const called = (hashes) => hashes.map((x) => l.lists.paths[x]?.replace("cmod\\", "") ?? x).sort();
+    const shoe = l.pieces.find((p) => p.slot === "feet");
+    const red = called(shoe.colors[0].fileHashes);
+    check("a color's files: its own material and texture, not the other colors'", red.includes("boots\\red.mi") && red.includes("boots\\red_d.xbm") && !red.some((f) => /blue|gold/.test(f)), red.join(", "));
+    const onBody = Object.fromEntries(shoe.refits.map((r) => [r.body, called(r.fileHashes)]));
+    check("a body's files: its own refit, and base_body's where it has none", onBody.ebb.includes("boots\\ebb\\w_boots.mesh") && onBody.ebb.includes("boots\\base_body\\m_boots.mesh") && !onBody.ebb.includes("boots\\base_body\\w_boots.mesh") && !onBody.ebb.some((f) => /solo/.test(f)), onBody.ebb.join(", "));
+    check("a body without a refit of these gets base_body's", called(shoe.otherBodyHashes).join() === onBody.base_body.join());
+    const cap = l.pieces.find((p) => p.slot === "head");
+    const [capEbb, capOther] = [called(cap.refits[0].fileHashes), called(cap.otherBodyHashes)];
+    check("a body= look: its own mesh for that body, the plain one for the others", capEbb.includes("hat\\hat_ebb.mesh") && !capEbb.includes("hat\\hat.mesh") && capOther.includes("hat\\hat.mesh") && !capOther.includes("hat\\hat_ebb.mesh"));
+    /** The rule as it is written at ModFileLists. */
+    const needed = (kept, bodies) => {
+      const out = new Set(l.lists.always);
+      for (const p of l.pieces) {
+        const fits = new Set(bodies.flatMap((x) => p.refits.find((r) => r.body === x)?.fileHashes ?? p.otherBodyHashes));
+        for (const c of p.colors) if (kept(c.record)) for (const f of c.fileHashes) if (fits.has(f)) out.add(f);
+      }
+      return out;
+    };
+    const everything = needed(() => true, [...l.refits.map((r) => r.body), "base_body"]);
+    const inMods = [archives, refit].flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith(".archive")).flatMap((f) => [...core.archiveSizes(path.join(d, f)).keys()]));
+    check("everything kept: every file but the unplaced one", new Set(inMods).size === everything.size + 1 && called(l.lists.unplaced).join() === "spare\\nobody_d.xbm" && !everything.has(l.lists.unplaced[0]), `${everything.size} of ${new Set(inMods).size}; unplaced ${called(l.lists.unplaced)}`);
+    const few = called([...needed((r) => r === "Items.cmod_boots_blue", ["ebb"])]);
+    check("only the blue boots for ebb kept", few.join() === ["boots\\base_body\\m_boots.mesh", "boots\\boots.ent", "boots\\ebb\\w_boots.mesh", "boots\\leather.mi", "boots\\leather_d.xbm", "cmod.app", "cmod.csv", "cmod.ent", "words.json"].join(), few.join(", "));
+    check("nothing unsure, all needed by all named", l.pieces.every((p) => p.slot === "face" || p.unsure === false) && called(l.lists.always).join() === "cmod.csv,words.json", called(l.lists.always).join(", "));
 
     const before = fs.readFileSync(zip);
     const z = await core.readClothingMod(call, [zip, path.join(data, "Check Refit")]);
