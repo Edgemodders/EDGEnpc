@@ -47,8 +47,8 @@ character work; they divide this way:
 |---|---|---|---|
 | **NA NPC looks** | FN | An NPC's look assembled (body, head, face, hair, eyes, cyberware, clothes) into the game's files and a record, past what CDd does: other body types than V's two, the game's own NPC heads, NPCs not made from V's creator | EDGEnpc |
 | **NB Bodies** | FB | New body shapes on the game's skeleton, kept as an offset from the base body | EDGEnpc; the garments' refit for each body stays EDGEfab's (clothing) |
-| **NC Accessories on the doll** | FWc, its placing half | Rigid items (glasses, gadgets) placed on the doll for either body, where each sits chosen in the Character tab | EDGEnpc; making an accessory stays EDGEfab's |
-| (EDGEfab) | FWc's making half, FWd | Making accessories and wearables, and getting them into the game as items | EDGEfab; EDGEnpc's Wardrobe lists what it makes |
+| ~~NC Accessories on the doll~~ | FWc, its placing half | Rigid items (glasses, gadgets) placed on the body | **EDGEfab's again since 2026-12-31** (the owner, in [#1](https://github.com/Edgemodders/EDGEnpc/issues/1)): its fitting editor places a worn thing while it is made. "EDGEnpc is about making and dressing NPC's and NPV's from existing items" |
+| (EDGEfab) | FWc's making half, FWd | Making accessories and wearables, and getting them into the game as items | EDGEfab; EDGEnpc's Wardrobe lists what it makes, from the open project and the Library, once the Library has a kind for it (#1, open). An NPC wears V's third-person garments, so an item needs its `pwa` and `pma` meshes and no `wa` or `ma` ones |
 
 The order and each stage's steps and test are proposals until a stage starts, at the owner's word.
 
@@ -65,7 +65,7 @@ for three things:
 | **NE The EDGEnpc app in the game** | A REDnode app, "EDGEnpc", in an app pack shipped with the extension (as EDGEfx's `rednode/` and the Shadow Box): the go-between from the editor to the running game (ND's calls), and a designer of its own in the game, on V's puppet and inventory: the creator's controls and the wardrobe in a window over the game, a design saved to the same Desk the editor uses | Built with the `rednode` package (game, ui, api); permissions named in its `rednode-app.json` |
 | **Camera to the feature** (in ND, NE and the doll) | Editing a feature brings the view to it: the face for eyes, nose, mouth, jaw and ears, the head for hair, the hands for nails, the feet for shoes, the whole body for the body | In the game: REDnode's camera, or the Shadow Box's view (`shadow_box__look`). In the editor: REDcode's view needs a camera call, part of REDcode #60's ask (`camera`) |
 
-Proposed order: N0, then ND, then NE (which uses ND's calls), before NA, NC and NB. Each stage's steps and test are
+Proposed order: N0, then ND, then NE (which uses ND's calls), before NA and NB. Each stage's steps and test are
 written when it starts, at the owner's word.
 
 ### What N0 found (2026-12-28, reads only)
